@@ -2,19 +2,13 @@
 
 - [1 Scikit-learn 介绍](#1-scikit-learn-介绍)
   - [1.1 主要用法](#11-主要用法)
-- [2 基本函数](#2-基本函数)
+- [2 数据预处理（清理，特征工程，可视化）](#2-数据预处理清理特征工程可视化)
 - [3 数据集划分与基本信息](#3-数据集划分与基本信息)
+- [4 错误率与精度&查准率、查全率与F1](#4-错误率与精度查准率查全率与f1)
+- [5 MSE](#5-mse)
+- [6 过拟合、欠拟合、偏差与方差](#6-过拟合欠拟合偏差与方差)
 
 ---
-```python
-#在 Jupyter Notebook 中，使用以下代码来打印当前工作目录：
-import os
-print(os.getcwd())
-```
-
-    d:\floaritay\machine_learning
-    
-
 # 1 Scikit-learn 介绍
 Scikit-learn是基于NumPy、SciPy和Matplotlib的开源Python机器学习包，它封装了一系列数据预处理、机器学习算法、模型选择等工具。
 
@@ -274,11 +268,9 @@ klearn.preprocessing模块包含了数据变换的主要操作，数据变换的
 
 
 
-# 2 基本函数
+# 2 数据预处理（清理，特征工程，可视化）
 
 # 3 数据集划分与基本信息
-
-## 留出法
 
 ### sklearn.model_selection.train_test_split
 
@@ -298,109 +290,59 @@ stratify：可以为类似数组或None
 - 若不为None时，划分出来的测试集或训练集中，其类标签的比例同输入的数组中类标签的比例相同，可以用于处理不均衡的数据集  
 
 
-
-```python
-# import pandas as pd
-# from sklearn.model_selection import train_test_split
-
-# # 导入三个CSV文件
-# file1 = r'd:\VS Code python program\machine_learing\wine_data.csv'
-# file2 = r'd:\VS Code python program\machine_learing\breast_cancer.csv'
-# file3 = r'd:\VS Code python program\machine_learing\prices.csv'
-
-# data1 = pd.read_csv(file1)
-# data2 = pd.read_csv(file2)
-# data3 = pd.read_csv(file3)
-
-# #划分训练集和测试集
-# # 划分特征X和目标变量y
-# # 最后一列是目标变量，其他列是特征
-# X = data1.iloc[:,:-1]  # 所有行，除了最后一列
-# y = data1.iloc[:,-1]   # 所有行，最后一列
-# data.iloc[:, :-1]选择了所有行和除了最后一列以外的所有列(:-1表示从第一列到倒数第二列)。而data.iloc[:, -1]选择了所有行的最后一列。
-
-# X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=1)
-
-# # 显示数据集的基本信息
-
-# print(data1.info())
-
-# print(data1.describe())
-
-# # 打印出一部分数据
-# print("\nData1 Head:")
-# print(data1.head())
-```
-
-
-```python
-# 参考课程资料中的“03-机器学习库Scikit-learn.zip”，读取附件中的三个训练数据集，并参考教材P25-26页内容，
-# 用一种方法划分出训练集S和测试集T，显示出数据集的基本信息，并打印出一部分数据。
-
-
-import pandas as pd
+```py
+# 示例：使用 Python 的 scikit-learn 库进行随机划分
 from sklearn.model_selection import train_test_split
 
+# 假设 X 是特征数据，y 是标签数据
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# 修复列名并读取文件
-column_names = [
-    'Alcohol', 'Malic_acid', 'Ash', 'Alcalinity', 'Magnesium',
-    'Phenols', 'Flavanoids', 'Nonflavanoid_phenols', 'Proanthocyanins',
-    'Color_intensity', 'Hue', 'OD280_OD315', 'Proline', 'Class'
-]
+print(f"训练集样本数：{len(X_train)}")
+print(f"测试集样本数：{len(X_test)}")
 
-# 读取CSV文件
-file1 = r"d:\VS Code python program\machine_learing\wine_data.csv"
-file2 = r'd:\VS Code python program\machine_learing\breast_cancer.csv'
-file3 = r'd:\VS Code python program\machine_learing\prices.csv'
-data = pd.read_csv(
-    file1, 
-    header=None,          # 忽略原文件标题行
-    names=column_names,   # 使用自定义列名
-    skiprows=1            # 跳过原文件第一行
-)
+# 分层抽样划分:如果数据集的类别分布不均衡（例如，90%是A类，10%是B类），简单的随机划分可能导致训练集和测试集中各类别的比例差异很大，影响评估的公平性。
+# 示例：在分类问题中使用分层抽样
+from sklearn.model_selection import train_test_split
 
-# 划分训练集和测试集
-# 特征列
-X = data.drop('Class', axis=1)# 从data数据框中删除名为Class的列，axis=1表示操作是在列上进行的(axis=0表示在行上进行操作)
-# 目标列
-y = data['Class']             # 选取了名为Class的列
+# 假设 y 是分类标签
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42) # 按照标签 y 的类别分布来进行分层抽样。
 
-# 划分数据集
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, 
-    test_size=0.2,  # 80%训练集,20%测试集
-    random_state=42,
-    stratify=y  # 保持类别比例
-)
+# 检查划分后的类别比例
+from collections import Counter
+print("原始数据类别分布：", Counter(y))
+print("训练集类别分布：", Counter(y_train))
+print("测试集类别分布：", Counter(y_test))
 
-# 显示数据集信息
-print("="*50)
-print("数据集基本信息：")
-print(data.info()) # 显示数据类型和内存使用
+# 时间序列数据划分:用前 80% 时间的数据作为训练集，后 20% 的数据作为测试集。
+split_index = int(len(X) * 0.8) # 计算80%位置的索引
 
-print("\n" + "="*50)
-print("数据集统计信息：") 
-print(data.describe()) # 显示统计信息,均值、标准差等
+X_train, X_test = X[:split_index], X[split_index:]
+y_train, y_test = y[:split_index], y[split_index:]
 
-print("\n" + "="*50)
-print("数据集前5行: ")
-print(data.head())
+print(f"训练集时间范围：前 {split_index} 个样本")
+print(f"测试集时间范围：后 {len(X) - split_index} 个样本")
 
-print("\n" + "="*50)
-print("类别分布：")
-print(y.value_counts()) # 显示类别分布
+# 三数据集划分：训练集、验证集、测试集
+# 示例：先划分出训练+验证集 与 测试集，再从训练+验证集中划分出验证集
+X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.15, random_state=42) # 先分出15%作为最终测试集
+X_train, X_val, y_train, y_val = train_test_split(X_temp, y_temp, test_size=0.176, random_state=42) # 从剩下的85%中分出约15%作为验证集
 
-print("\n" + "="*50)
-print("训练集大小：", X_train.shape)
-print("测试集大小：", X_test.shape)
+# 计算比例： 0.85 * 0.176 ≈ 0.15， 最终比例约为 70:15:15
+print(f"训练集：{len(X_train)}， 验证集：{len(X_val)}， 测试集：{len(X_test)}")
 
+### K折交叉验证
+```py
+# 示例：使用5折交叉验证评估模型
+from sklearn.model_selection import cross_val_score
+from sklearn.linear_model import LogisticRegression
 
-```
+model = LogisticRegression()
+scores = cross_val_score(model, X, y, cv=5) # cv=5 表示5折交叉验证
 
-### stratify参数
+print(f"各折得分：{scores}")
+print(f"平均得分：{scores.mean():.4f} (+/- {scores.std()*2:.4f})") # 输出平均分和标准差
 
-# 错误率与精度&查准率、查全率与F1
+# 4 错误率与精度&查准率、查全率与F1
 
 >```py
 ># 真实标签/目标标签
@@ -467,6 +409,33 @@ def task(y_true: ndarray, y_pred: ndarray):
     return precision, recall, f1_score
 
 ```
+
+# 5 MSE
+均方误差 - 适用于回归问题（预测连续值，如房价、温度）
+
+均方误差计算的是所有样本的预测值与真实值之差的平方的平均值
+
+
+```python
+import numpy as np
+
+# 假设我们有 5 个样本的真实值和预测值
+y_true = np.array([3, -0.5, 2, 7, 4])      # 真实值
+y_pred = np.array([2.5, 0.0, 2, 8, 5])     # 预测值
+
+# 手动计算 MSE
+n = len(y_true)
+squared_errors = (y_true - y_pred) ** 2    # 计算每个样本的平方误差
+mse_manual = np.sum(squared_errors) / n    # 求和并取平均
+print(f"手动计算的 MSE: {mse_manual}")
+
+# 使用 sklearn 库函数验证
+from sklearn.metrics import mean_squared_error
+mse_sklearn = mean_squared_error(y_true, y_pred)
+print(f"Sklearn 计算的 MSE: {mse_sklearn}")
+```
+
+# 6 过拟合、欠拟合、偏差与方差
 
 # 线性回归
 

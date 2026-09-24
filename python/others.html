@@ -482,7 +482,7 @@
             <span class="sep">/</span>
             <span>python</span>
         </nav>
-<div class="meta-date">最后更新: 2026-06-09</div>
+<div class="meta-date">最后更新: 2026-09-21</div>
         <article class="markdown-body">
 <h1 id="pass">pass</h1>
 <div class="highlight"><pre><span></span><code><span class="c1"># 语句占位符，什么也不做</span>
@@ -540,23 +540,35 @@
 </code></pre></div>
 
 <h1 id="yield">yield</h1>
-<div class="highlight"><pre><span></span><code><span class="c1"># 用来创建生成器函数。生成器函数是一种特殊的函数，它可以返回一个惰性迭代器</span>
-<span class="c1"># 惰性迭代器是一种可以像列表一样循环遍历的对象，但是不像列表，惰性迭代器不会把它的内容存储在内存中</span>
-<span class="c1">#  yield 的作用是让函数暂停执行，并返回一个值给调用者</span>
-<span class="c1"># 当再次调用函数时，它会从上次暂停的地方继续执行，直到遇到下一个 yield 或者结束</span>
-
+<p>用来创建生成器函数。生成器函数是一种特殊的函数，它可以返回一个惰性迭代器</p>
+<p>惰性迭代器是一种可以像列表一样循环遍历的对象，但是不像列表，惰性迭代器不会把它的内容存储在内存中</p>
+<p>yield 的作用是让函数暂停执行，并返回一个值给调用者</p>
+<p>当再次调用函数时，它会从上次暂停的地方继续执行，直到遇到下一个 yield 或者结束</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例1</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">generator_function</span><span class="p">():</span>
-  <span class="k">yield</span> <span class="mi">1</span>
-  <span class="k">yield</span> <span class="mi">2</span>
-<span class="n">gen</span><span class="o">=</span><span class="n">generator_function</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">gen</span><span class="p">:</span>
-  <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+  <span class="k">yield</span> <span class="mi">1</span> <span class="c1"># yield会吐出1，然后暂停，等待下次唤醒</span>
+  <span class="k">yield</span> <span class="mi">2</span> 
+<span class="n">gen</span><span class="o">=</span><span class="n">generator_function</span><span class="p">()</span> <span class="c1"># 返回一个生成器对象 gen</span>
+<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">gen</span><span class="p">:</span> <span class="c1"># 执行gen()并返回一个值给value，到第3次时没有 yield 了，抛出 StopIteration，for 循环捕获到这个信号，循环结束。</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> 
+</code></pre></div>
 
-<span class="c1"># 定义一个生成器函数，用来读取文件的每一行</span>
+<div class="highlight"><pre><span></span><code>  1
+  2
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例2</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_file</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">&#39;&#39;&#39;一个生成器函数，用来读取文件的每一行&#39;&#39;&#39;</span>
   <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
       <span class="k">yield</span> <span class="n">line</span> <span class="c1"># 返回一行内容并暂停</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+   <span class="k">pass</span> <span class="c1"># 对输入的一行内容进行处理</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">read_file</span><span class="p">(</span><span class="s2">&quot;10GB.log&quot;</span><span class="p">):</span>
+    <span class="n">process</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>   <span class="c1"># 内存占用始终恒定</span>
 </code></pre></div>
 
 <div class="highlight"><pre><span></span><code><span class="c1"># yield 有一些配套使用的关键字</span>
@@ -599,8 +611,184 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">gen</span><span class="o">.</span><span class="n">throw</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="s2">&quot;Invalid value&quot;</span><span class="p">))</span> <span class="c1"># Error</span>
 </code></pre></div>
 
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例3：AI模型的流式输出</span>
+
+<span class="c1"># 非流式：等模型全部生成完</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;讲个故事&quot;</span><span class="p">}]</span>
+<span class="p">)</span>
+<span class="n">full_text</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>  <span class="c1"># 一次性拿到全部</span>
+
+<span class="c1"># 流式：每个 token 到就立刻 yield 出去</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+    <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;讲个故事&quot;</span><span class="p">}],</span>
+    <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>   <span class="c1"># 关键参数：开启流式</span>
+<span class="p">)</span>
+<span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">response</span><span class="p">:</span>            <span class="c1"># response 本身是一个生成器</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>
+    <span class="k">if</span> <span class="n">token</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># 逐 token 打印</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例4；做 AI 应用后端（如 FastAPI），通常用 SSE 把 token 持续推给前端。框架要求你用生成器来产出数据</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">llm_stream</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;这是一个生成器：模型产出多少就推多少，不等全部完成&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o&quot;</span><span class="p">,</span>
+        <span class="n">messages</span><span class="o">=</span><span class="p">[{</span><span class="s2">&quot;role&quot;</span><span class="p">:</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span>
+        <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">token</span> <span class="o">=</span> <span class="n">chunk</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">delta</span><span class="o">.</span><span class="n">content</span>
+        <span class="k">if</span> <span class="n">token</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">token</span>   <span class="c1"># 每产出一个 token，立刻发送给浏览器</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/chat&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">llm_stream</span><span class="p">(</span><span class="n">prompt</span><span class="p">),</span> <span class="n">media_type</span><span class="o">=</span><span class="s2">&quot;text/event-stream&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 异步生成器（async def + yield）是 Web 后端、网络编程的基础设施</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ticker</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">i</span>        <span class="c1"># 异步生成器：每 1 秒吐一个值</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ticker</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例5：在RAG中检索结果可以先推给用户，再边生成边推送答案</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">rag_stream</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="c1"># 第一步：检索（用户立刻看到&quot;正在检索...&quot;）</span>
+    <span class="k">yield</span> <span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;status&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="s2">&quot;正在检索知识库...&quot;</span><span class="p">}</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="k">await</span> <span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;sources&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">title</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">]}</span>
+
+    <span class="c1"># 第二步：把检索结果喂给模型，边生成边推送</span>
+    <span class="k">async</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">llm</span><span class="o">.</span><span class="n">astream</span><span class="p">(</span><span class="n">build_prompt</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">docs</span><span class="p">)):</span>
+        <span class="k">yield</span> <span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;token&quot;</span><span class="p">,</span> <span class="s2">&quot;content&quot;</span><span class="p">:</span> <span class="n">token</span><span class="p">}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例6：数据流水线（把&quot;读取 → 清洗 → 转换 → 写入&quot;各环节用生成器串联，每步之间只传递一条数据，而不是传递整个列表）</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_logs</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">yield</span> <span class="n">line</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_errors</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="k">if</span> <span class="s2">&quot;ERROR&quot;</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">line</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_fields</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">parse</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+<span class="c1"># 像水管一样一节接一节，全程几乎不占内存</span>
+<span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">extract_fields</span><span class="p">(</span><span class="n">filter_errors</span><span class="p">(</span><span class="n">read_logs</span><span class="p">(</span><span class="s2">&quot;app.log&quot;</span><span class="p">))):</span>
+    <span class="n">save</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 数学题、游戏开发中的无限地图生成、音乐播放列表循环等，都是&quot;无限但用多少取多少&quot;的思路。</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">count</span><span class="p">,</span> <span class="n">cycle</span>
+
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">count</span><span class="p">(</span><span class="mi">1</span><span class="p">):</span>        <span class="c1"># 无限自然数</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">100</span><span class="p">:</span> <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+<span class="n">sawtooth</span> <span class="o">=</span> <span class="n">cycle</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>  <span class="c1"># 无限循环序列</span>
+</code></pre></div>
+
 <h1 id="asyncawait">async/await</h1>
-<div class="highlight"><pre><span></span><code><span class="c1"># 见async/await.py</span>
+<p>asyncio 提供了一种高效的方式来处理并发任务，特别适用于 I/O 密集型操作</p>
+<p>一个线程里跑很多协程，谁遇到 await（等待 I/O）就主动让出执行权，事件循环（event loop）去调度其他就绪的协程。</p>
+<ul>
+<li>async def ： 定义一个协程函数。注意：调用它不会执行，只返回一个协程对象，必须被 await 或交给事件循环驱动。</li>
+<li>await ： 暂停在这里，把 CPU 让出去，等这个操作完成后再从断点恢复。它只挂起当前协程，不阻塞整个线程。</li>
+<li>asyncio.run() ： 程序入口，创建事件循环并运行主协程。</li>
+</ul>
+<p>为什么需要它：程序大量时间花在等待上（等网络响应、等文件读写、等数据库查询）等待时 CPU 是闲着的。async/await 让一个线程在等待时切换去执行别的任务，而不是干等或开一堆线程（线程有切换开销和内存成本）。</p>
+<p>适用场景：高 I/O 并发（爬虫、API 网关、聊天服务器）。不适用：纯 CPU 密集计算（那要用多进程）。</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">delay</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> 开始&quot;</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>   <span class="c1"># 模拟网络等待</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> 的结果&quot;</span>
+
+<span class="c1"># 并发执行三个任务，总耗时 ≈ 最慢的那个</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">fetch</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">fetch</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">fetch</span><span class="p">(</span><span class="s2">&quot;C&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;并发总耗时: </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s  (若串行执行应为 2+1+3=6s)&quot;</span><span class="p">)</span>
+
+<span class="c1"># Jupyter 里直接 await，不需要 asyncio.run()</span>
+<span class="c1"># async def main():</span>
+<span class="c1">#     results = await asyncio.gather(fetch(&quot;A&quot;, 2), fetch(&quot;B&quot;, 1), fetch(&quot;C&quot;, 3))</span>
+<span class="c1">#     print(results)</span>
+
+<span class="c1"># asyncio.run(main()) </span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>  A 开始
+  B 开始
+  C 开始
+  [&#39;A 的结果&#39;, &#39;B 的结果&#39;, &#39;C 的结果&#39;]
+  并发总耗时: 3.00s  (若串行执行应为 2+1+3=6s)
+</code></pre></div>
+
+<h2 id="_1">核心概念</h2>
+<ul>
+<li>协程<br />
+一个特殊的函数，可以在执行过程中暂停，并在稍后恢复执行。协程通过 async def 关键字定义，并通过 await 关键字暂停执行，等待异步操作完成。</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">say_hello</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello&quot;</span><span class="p">)</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;World&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<ul>
+<li>事件循环<br />
+负责调度和执行协程。它不断地检查是否有任务需要执行，并在任务完成后调用相应的回调函数。</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">await</span> <span class="n">say_hello</span><span class="p">()</span>
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+
+<ul>
+<li>任务<br />
+对协程的封装，表示一个正在执行或将要执行的协程。可以通过 asyncio.create_task() 函数创建任务，并将其添加到事件循环中。</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">say_hello</span><span class="p">())</span>
+    <span class="k">await</span> <span class="n">task</span>
+</code></pre></div>
+
+<ul>
+<li>Future<br />
+表示异步操作结果的对象。它通常用于底层 API，表示一个尚未完成的操作。可以通过 await 关键字等待 Future 完成。</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">future</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Future</span><span class="p">()</span>
+    <span class="k">await</span> <span class="n">future</span>
 </code></pre></div>
 
 <h1 id="decorator">装饰器（decorator）</h1>
@@ -664,7 +852,7 @@
 <span class="n">obj</span><span class="o">.</span><span class="n">say_hello</span><span class="p">()</span>
 </code></pre></div>
 
-<h1 id="_1">调用带命令行的程序</h1>
+<h1 id="_2">调用带命令行的程序</h1>
 <div class="highlight"><pre><span></span><code><span class="c1"># 如果你想在Python脚本b.py中调用另一个脚本a.py，并且向a.py传递命令行参数，你可以使用subprocess模块来完成这个任务。</span>
 <span class="c1"># 假设你有一个a.py脚本，它使用argparse来解析命令行参数：</span>
 
@@ -756,7 +944,7 @@
     <span class="k">pass</span>
 </code></pre></div>
 
-<h1 id="_2">导入其他路径包和模块</h1>
+<h1 id="_3">导入其他路径包和模块</h1>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. 相对导入：相对导入是一种更好的方式，它允许你相对于当前脚本的位置来导入模块</span>
 
 <span class="c1"># from .. import module_to_import</span>
@@ -799,10 +987,11 @@
 <li><a href="#global">global</a></li>
 <li><a href="#yield">yield</a></li>
 <li><a href="#asyncawait">async/await</a></li>
+<li><a class="toc-h2" href="#_1">核心概念</a></li>
 <li><a href="#decorator">装饰器（decorator）</a></li>
-<li><a href="#_1">调用带命令行的程序</a></li>
+<li><a href="#_2">调用带命令行的程序</a></li>
 <li><a href="#signal">signal</a></li>
-<li><a href="#_2">导入其他路径包和模块</a></li>
+<li><a href="#_3">导入其他路径包和模块</a></li>
 </ul>
 </nav>
     <button class="back-to-top" id="backToTop" title="回到顶部">&uarr;</button>

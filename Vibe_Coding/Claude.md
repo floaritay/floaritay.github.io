@@ -11,7 +11,7 @@
   - [3.3 操作说明](#33-操作说明)
   - [3.4 会话管理](#34-会话管理)
     - [3.4.1 恢复会话](#341-恢复会话)
-    - [3.4.2 删除会话](#332-删除会话)
+    - [3.4.2 删除会话](#342-删除会话)
   - [3.4 上下文窗口](#34-上下文窗口)
   - [3.5 安全机制](#35-安全机制)
 - [4 API 管理](#4-api-管理)
@@ -22,6 +22,7 @@
   - [6.1 CLAUDE.md](#61-claudemd)
   - [6.2 CLAUDE.local.md](#62-claudelocalmd)
   - [6.3 .claude/settings.json](#63-claudesettingsjson)
+    - [6.3.1 环境变量](#631-环境变量)
   - [6.4 .claude/settings.local.json](#64-claudesettingslocaljson)
   - [6.5 .claude/commands/ 自定义斜杠命令](#65-claudecommands-自定义斜杠命令)
   - [6.6 .claude/rules/](#66-clauderules)
@@ -33,7 +34,8 @@
   - [7.3 Auto Memory](#73-auto-memory)
     - [7.3.1 触发自动记忆](#731-触发自动记忆)
     - [7.3.2 开启 / 关闭 Auto Memory](#732-开启-关闭-auto-memory)
-  - [7.4 /memory 命令与快捷键](#74-memory-命令与快捷键)
+  - [7.4 Rules](#74-rules)
+  - [7.5 /memory 命令与快捷键](#75-memory-命令与快捷键)
 - [8 skills](#8-skills)
   - [8.1 工作原理](#81-工作原理)
   - [8.2 为什么需要 Skills？](#82-为什么需要-skills)
@@ -97,13 +99,12 @@
 - [17 CLI 参考手册](#17-cli-参考手册)
   - [17.1 核心 CLI 命令](#171-核心-cli-命令)
   - [17.2 模型控制与环境配置](#172-模型控制与环境配置)
-  - [17.3 交互式会话斜杠命令](#173-交互式会话斜杠命令)
-  - [17.4 效率和快捷键](#174-效率和快捷键)
-  - [17.5 部分参数讲解](#175-部分参数讲解)
-    - [17.5.1 --agents](#1751---agents)
-    - [17.5.2 --system-prompt](#1752---system-prompt)
+  - [17.3 部分参数讲解](#173-部分参数讲解)
+    - [17.3.1 --agents](#1731---agents)
+    - [17.3.2 --system-prompt](#1732---system-prompt)
 - [18 快捷键](#18-快捷键)
 - [19 /命令](#19-命令)
+  - [19.1 自定义斜杠命令](#191-自定义斜杠命令)
 - [20 输出样式](#20-输出样式)
   - [20.1 切换输出样式](#201-切换输出样式)
   - [20.2 创建自定义输出样式](#202-创建自定义输出样式)
@@ -118,6 +119,20 @@
   - [21.3 Git Worktree](#213-git-worktree)
     - [21.3.1 使用 Git Worktree](#2131-使用-git-worktree)
     - [21.3.2 常用管理命令](#2132-常用管理命令)
+  - [21.4 Agent View](#214-agent-view)
+    - [21.4.1 快速开始](#2141-快速开始)
+    - [21.4.2 读取会话状态](#2142-读取会话状态)
+    - [21.4.3 窥视、附加与组织](#2143-窥视附加与组织)
+    - [21.4.4 调度新代理](#2144-调度新代理)
+    - [21.4.5 从 shell 管理会话](#2145-从-shell-管理会话)
+    - [21.4.6 后台会话如何被托管](#2146-后台会话如何被托管)
+    - [21.4.7 限制与常见故障排除](#2147-限制与常见故障排除)
+  - [21.5 动态工作流](#215-动态工作流)
+    - [21.5.1 运行捆绑工作流](#2151-运行捆绑工作流)
+    - [21.5.2 让 Claude 编写工作流](#2152-让-claude-编写工作流)
+    - [21.5.3 行为与限制](#2153-行为与限制)
+    - [21.5.4 成本控制](#2154-成本控制)
+    - [21.5.5 开关](#2155-开关)
 
 ---
 # 1 简介
@@ -176,10 +191,10 @@ Windows: C:\Users\你的用户名\.claude.json
 >```
 
 方法 2 (使用cc-switch管理第三方API)  
-参考[cc-switch](../Vibe_Coding/CC_Switch.md)
+参考[cc-switch](../Vibe_Coding/CC_Switch.ipynb)
 
 方法 3 (使用本地部署的大模型)  
-参考[ollama](../basic/Ollama.md)
+参考[ollama](../basic/Ollama.ipynb)
 
 # 3 快速开始
 
@@ -315,7 +330,7 @@ CC Switch 是一个 Claude Code / Codex / Gemini CLI 的全方位辅助工具,�
 
 各平台安装包下载地址：https://github.com/farion1231/cc-switch/releases。
 
-使用参考[cc-switch](../Vibe_Coding/CC_Switch.md)
+使用参考[cc-switch](../Vibe_Coding/CC_Switch.ipynb)
 
 # 5 Claude Code for VS Code
 在 VS Code 编辑器中安装 Claude Code
@@ -409,10 +424,22 @@ Claude 会自动帮你压缩内容；如果你想手动压缩，输入 /compact 
 >    └── CLAUDE.md          # 仅在处理 tests/ 文件时加载           
 >```
 
+优先级：
+1. 企业版：/etc/claude-code/managed-settings.json（最高优先级）
+2. 项目本地：.claude/settings.local.json（个人，git忽略）
+3. 项目共享：.claude/settings.json（团队设置）
+4. 用户全局：~/.claude/settings.json（个人默认值）
+
 ## 6.1 CLAUDE.md　
 在项目根目录执行 `/init` 命令，Claude 会自动扫描你的代码库，然后生成一份专属于项目的 CLAUDE.md 文件。
 
 这是 Claude 进入项目时第一个读取的文件，相当于项目欢迎手册。
+
+>CLAUDE.md 位置（每次会话都会加载）  
+>项目 (团队)：./CLAUDE.md 或 ./.claude/CLAUDE.md  
+>项目 (个人，git忽略)：./CLAUDE.local.md  
+>用户 (所有项目)：~/.claude/CLAUDE.md  
+>组织策略 (受管理)：/etc/claude-code/CLAUDE.md  
 
 CLAUDE.md 放置在项目根目录，所有团队成员共享，它告诉 Claude：这个项目是什么、如何运行、有什么约定。
 
@@ -515,13 +542,27 @@ CLAUDE.local.md 存放只与你本人相关的偏好或临时指令，不应共�
 ```
 
 ## 6.3 .claude/settings.json
-团队共享的配置文件，控制 Claude 允许或禁止执行哪些操作，作为团队安全基线。
+配置文件，控制 Claude 的环境变量，允许或禁止执行哪些操作。
 
 示例如下
 
 
 ```python
 {
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "xxxxxxxxxxxxxx",
+    "ANTHROPIC_BASE_URL": "https://xxx.xxx",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "deepseek-v4-flash[1M]",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4-flash[1M]",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4-flash[1M]",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4-flash[1M]",
+    "API_TIMEOUT_MS": "3000000",
+    "CLAUDE_CODE_EFFORT_LEVEL": "max",
+    "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+  },
+   "enabledPlugins": {
+    "document-skills@anthropic-agent-skills": true
+  },
   "permissions": {
     "allow": [
       "Bash(npm run *)",
@@ -536,6 +577,29 @@ CLAUDE.local.md 存放只与你本人相关的偏好或临时指令，不应共�
   }
 }
 ```
+
+### 6.3.1 环境变量
+
+| 环境变量 | 说明 |
+| ---- | ---- |
+| ANTHROPIC_API_KEY | 用于直接认证的 API 密钥 |
+| ANTHROPIC_MODEL | 默认模型（可被 --model 覆盖） |
+| ANTHROPIC_DEFAULT_OPUS_MODEL | 固定 'opus' 别名所指向的模型 |
+| ANTHROPIC_DEFAULT_SONNET_MODEL | 固定 'sonnet' 别名所指向的模型 |
+| ANTHROPIC_BASE_URL | 覆盖 API 端点（代理/网关） |
+| CLAUDE_CODE_EFFORT_LEVEL | 设置努力程度：low/medium/high/xhigh/max/auto |
+| MAX_THINKING_TOKENS | 最大扩展思考令牌数（0 = 关闭） |
+| ENABLE_PROMPT_CACHING_1H | 选择加入 1 小时提示缓存 TTL |
+| CLAUDE_CODE_SAFE_MODE | 启用安全模式（与 --safe-mode 相同） |
+| CLAUDE_CODE_ENABLE_AUTO_MODE | 在 Bedrock/Vertex/Foundry 上启用自动模式 |
+| CLAUDE_CODE_DISABLE_1M_CONTEXT | 关闭 1M‑token 上下文窗口 |
+| CLAUDE_CODE_DISABLE_CRON | 禁用计划任务 |
+| CLAUDE_CODE_USE_BEDROCK | 通过 AWS Bedrock 路由请求 |
+| CLAUDE_CODE_USE_VERTEX | 通过 Google Vertex AI 路由请求 |
+| BASH_DEFAULT_TIMEOUT_MS | bash 命令的默认超时时间（默认 120000） |
+| MCP_TIMEOUT | MCP 服务器启动超时时间（毫秒） |
+| DISABLE_TELEMETRY | 禁用遥测数据收集 |
+| CLAUDECODE | 在 Claude Code 子进程中设置为 1 |
 
 ## 6.4 .claude/settings.local.json
 个人本地权限覆盖，临时放开或收紧某些权限，不影响团队其他成员。
@@ -577,6 +641,8 @@ CLAUDE.local.md 存放只与你本人相关的偏好或临时指令，不应共�
 将 CLAUDE.md 中的规则拆分模块化存放，Claude 在整个会话中始终遵守。适合存放长期稳定执行的行为约定，避免 CLAUDE.md 过于臃肿。
 
 示例：rules/code-style.md
+
+注：带有 paths: 前置元数据 glob - 只有在读取匹配文件时才会加载它们。
 
 
 ```python
@@ -739,7 +805,71 @@ MEMORY.md 是整个记忆目录的索引，Claude 通过它来追踪各文件中
 >```
 注意： Auto Memory 是本地机器级别的，同一 Git 仓库的所有 worktree 和子目录共享一个记忆目录，但不会跨机器或云环境同步。
 
-## 7.4 /memory 命令与快捷键
+## 7.4 Rules
+区分：
+
+1. **`CLAUDE.md`**：单文件全局指令，每个会话都会加载。
+2. **`.claude/rules/*.md`**：规则分片系统，支持**路径条件加载**，解决大项目 CLAUDE.md 膨胀问题。
+3. **Auto‑memory**：`~/.claude/projects/<project>/memory`，Claude自动生成。
+
+| 层级 | 路径 | 说明 |
+| --- | --- | --- |
+| 企业级 | `~/.claude/enterprise/rules/` | 组织统一规范 |
+| 用户全局rules | `~/.claude/rules/` | 本机所有项目生效 |
+| 项目rules | `./.claude/rules/` | 仓库内，可提交git，团队共享 |
+
+注：只会加载目录下 **`.md` 文件**；`.txt/.json` 会被忽略，所以放 `INDEX.txt` 做人读索引，不会吃token。
+
+项目级目录结构示例
+```txt
+your‑project/
+├─ CLAUDE.md                  # 每次会话加载
+└─ .claude/
+   ├─ settings.json
+   ├─ settings.local.json
+   └─ rules/                  # rules根目录
+      ├─ INDEX.txt            # 人看的目录清单，不会被agent加载
+      ├─ global‑always.md     # 无paths：会话启动直接加载
+      ├─ backend.md           # 带paths：匹配文件才加载
+      ├─ frontend.md
+      ├─ testing.md
+      ├─ security.md
+      └─ db/                  # 支持子文件夹递归扫描
+         └─ db‑pattern.md
+```
+
+rule 文件内部格式：YAML frontmatter + markdown正文
+
+frontmatter 关键字段：
+- `paths`：数组，glob匹配；不写paths → 会话启动直接加载；写paths → 只有操作匹配路径的文件才加载这条规则；节省上下文token。
+- 没有其他强制字段，不像 memory 有 `type/name/description`。
+
+glob语法支持：
+- `src/**/*.ts` → src下所有ts递归匹配
+- `tests/**/*` → 整个tests目录
+- `**/*.py` → 仓库全部py文件
+
+示例：路径限定规则（只处理src/api文件时才进上下文）
+
+```
+---
+paths:
+  - "src/api/**/*.ts"
+  - "src/controllers/**/*.ts"
+---
+# Backend API开发规范
+## 响应格式
+所有接口统一返回：
+``ts
+{code:number,data:T,msg:string}
+``
+
+- 错误必须走统一异常中间件，不要裸写try‑catch返回http body
+- 数据库操作必须使用事务，写操作禁止裸写SQL拼接
+
+```
+
+## 7.5 /memory 命令与快捷键
 在 Claude Code 会话中输入 /memory，可以：
 - 查看当前会话加载的所有 CLAUDE.md 和规则文件列表
 - 切换 Auto Memory 的开启/关闭状态
@@ -2072,32 +2202,9 @@ Agent 中的 Hooks 配置
 | **其他实用参数** | `--dangerously-skip-permissions` | **高风险**。跳过所有权限请求，提高协作效率，但需在完全信任的安全环境中使用。 | `claude --dangerously-skip-permissions "自动修复所有lint错误"` |
 | | `--verbose` | 启用详细日志记录，输出执行过程中的详细信息，便于调试。 | `claude --verbose` |
 
-## 17.3 交互式会话斜杠命令
+## 17.3 部分参数讲解
 
-| 命令类型 | 命令 / 标志 | 描述 | 示例 |
-| :--- | :--- | :--- | :--- |
-| **会话与上下文** | `/init` | 在当前目录创建 `CLAUDE.md` 文件，固化项目规范、常用命令等上下文。 | `/init` |
-| | `/compact` | **上下文压缩**。在上下文窗口将满时，压缩对话历史为摘要，节省空间。 | `/compact` |
-| | `/clear` | **硬重置**。完全清除当前对话历史，从头开始一个全新的会话。 | `/clear` |
-| **模型与工具** | `/model` | 在会话中动态切换 AI 模型，无需退出重启。 | `/model sonnet` |
-| | `/permissions` | 管理特定文件读取或命令执行权限，平衡效率与安全。 | `/permissions` |
-| | `/add-dir <path>` | 在会话中动态添加新目录，扩展 Claude 的视野。 | `/add-dir /path/to/another/project` |
-| **帮助** | `/help` | 在 REPL 界面中显示所有可用的斜杠命令列表。 | `/help` |
-
-## 17.4 效率和快捷键
-
-| 命令类型 | 命令 / 标志 | 描述 | 示例 |
-| :--- | :--- | :--- | :--- |
-| **通用快捷键** | `Ctrl+C` | 中断当前正在进行的 AI 操作或模型生成。 | `Ctrl+C` |
-| | `Ctrl+L` | 清空当前终端屏幕内容，但不影响对话历史和会话状态。 | `Ctrl+L` |
-| | `Shift + Tab` | 在 `normal`, `auto-accept`, `plan` 等模式间切换。 | `Shift + Tab` |
-| **操作与编辑** | `Esc + Esc`（双击 ESC） | 在会话中直接编辑上一次发送的消息内容，无需重新输入。 | `Esc + Esc` |
-| | `Shift + Enter` | 在会话中换行输入，方便编写多行消息或粘贴代码。 | `Shift + Enter` |
-| | `#` | 在行首使用 `#` 可以直接将指令或注释写入 `CLAUDE.md` 文件。 | `# 这个项目使用 async/await` |
-
-## 17.5 部分参数讲解
-
-### 17.5.1 --agents
+### 17.3.1 --agents
 
 接收 JSON 对象，用于定义一个或多个自定义子代理。每个子代理需配置唯一名称作为键，值为包含以下字段的对象：
 
@@ -2124,7 +2231,7 @@ Agent 中的 Hooks 配置
 >}'
 >```
 
-### 17.5.2 --system-prompt
+### 17.3.2 --system-prompt
 
 | 标志 | 行为 | 示例 | 典型用例 |
 | :--- | :--- | :--- | :--- |
@@ -2136,33 +2243,32 @@ Agent 中的 Hooks 配置
 
 | 分类 | 快捷键 | 功能描述 | 适用场景 |
 | :--- | :--- | :--- | :--- |
-| **全局通用** | `Ctrl + C` | 中断当前操作（如AI生成的内容） | AI生成的回复偏离预期，立马打断。 |
-| | `Ctrl + D` | 退出当前Claude Code会话（相当于 `/exit`） | 完成工作，准备离开终端。 |
-| | `Ctrl + L` | **清屏**，仅清除终端显示，会话和上下文保留 | 屏幕太乱，希望有个干净的界面。 |
+| **全局通用** | `Ctrl + C` | 中断当前操作或清除输入 |  |
+| | `Ctrl + D` | 退出当前Claude Code会话（相当于 `/exit`） |  |
+| | `Ctrl + L` | 清除终端显示，会话和上下文保留 |  |
 | | `Ctrl + G` | 在默认外部编辑器（如Vim、VSCode）中打开当前输入框，用于长篇内容编辑 | 需要编写包含大量代码或复杂结构的提示。 |
-| | `Ctrl + R` | **反向搜索**命令/输入历史（类似于终端历史搜索） | 想快速复用很久之前输入过的一条复杂指令，无需反复按 `↑` 翻找。 |
-| **模式与模型切换** | `Shift + Tab` | 循环切换权限模式：普通 → 自动接受 → 计划 → 普通 | 想批量执行修改时切换到自动接受模式，或在计划模式下让Claude只出方案不执行。 |
-| | `Alt + P` (Mac) / `Alt + P` (Win/Linux) | 在会话中快速切换AI模型（如 Sonnet ↔ Opus ↔ Haiku） | 处理复杂任务时需要更强大的模型（如Opus），或省钱时换用轻量模型（如Haiku）。 |
-| | `Alt + T` (Mac) / `Alt + T` (Win/Linux) | 开启或关闭 **"思考模式"** （Extended Thinking），让Claude在回答前进行更深入的推理 | 处理需要严密逻辑的代码重构或复杂算法设计时。 |
-| | `?` | 显示所有可用的快捷键帮助信息 | 想不起来某个快捷键时，随时查阅。 |
-| **文本编辑与输入** | `Esc + Esc` (双击) | ① **清除当前输入** / ② 在空输入时，可**快速回退**（Rewind）对话状态，撤销最近的AI操作 | AI改坏了代码，想一键撤销到之前的对话状态，比Git更快。 |
-| | `Shift + Enter` | 在输入框中**换行**（而不发送消息），支持多行输入 | 编写多行指令或粘贴包含换行符的代码块。 |
-| | `Ctrl + A` | 光标跳到**当前行的行首** | 想修改或删除输入行开头的文字。 |
-| | `Ctrl + E` | 光标跳到**当前行的行尾** | 想追加内容到当前输入的末尾。 |
-| | `Ctrl + U` | **删除**从光标位置到**行首**的所有内容 | 输入了一大段，想完全推倒重来。 |
-| | `Ctrl + K` | **删除**从光标位置到**行尾**的所有内容 | 删除光标之后的部分，保留光标之前的内容。 |
-| | `Ctrl + W` | **删除光标前的一个单词** | 想逐个单词地修正输入，比逐字删除快。 |
-| | `Alt/Option + F` | 光标**向前**移动一个**单词**（至下一个单词首） | 在长文本中快速跳转到下一个关键词。 |
-| | `Alt/Option + B` | 光标**向后**移动一个**单词**（至上一个单词首） | 在长文本中快速修正之前的某个单词。 |
-| **后台与任务管理** | `Ctrl + B` | 将当前任务**挂起**并放到**后台**运行，不阻塞终端的其他操作 | 让Claude在后台执行耗时的任务（如测试或编译），你可以同时去做别的事。 |
-| | `Ctrl + T` | **打开/关闭**任务列表面板，查看所有后台运行的任务及其状态 | 想查看后台任务进度、停止任务或唤醒一个后台任务。 |
-| | `Ctrl + F` (按两次) | **强制终止**所有后台运行的Agent进程 | 某个后台任务卡死，需要彻底关闭。 |
-| | `↑` / `↓` | 在输入框中浏览**之前输入过的命令或提示词历史** | 想快速复用或微调之前输入过的复杂指令。 |
-| **特殊输入前缀** | `!` | **直接执行Bash命令**，绕过Claude，命令输出会作为上下文提供给AI | 想快速执行`ls`查看文件或`git status`并将结果告诉Claude。 |
-| | `/` | **呼出斜杠命令菜单**，用于快速执行内置或自定义的指令 | 执行`/init`初始化项目，或`/compact`压缩上下文。 |
-| | `@` | **引用文件**，输入`@`加文件名，Claude会将文件内容包含在上下文中 | 想让Claude分析某个特定文件的内容，不用手动复制粘贴。 |
-
-- **建议**：记住 `Ctrl + C`（中断）、`Ctrl + L`（清屏）、`Shift + Tab`（模式切换）、`Esc + Esc`（回退）这四个核心快捷键，基本就能覆盖绝大多数场景，帮助提升操作效率。
+| | `Ctrl + R` | **反向搜索**命令/输入历史 | 想快速复用很久之前输入过的一条复杂指令，无需反复按 `↑` 翻找。 |
+| | `Ctrl + O` | 切换思考视图 |  |
+| **模式与模型切换** | `Shift + Tab` | 循环切换权限模式：普通 → 自动接受 → 计划 → 普通 |  |
+| | `Alt + P`  | 在会话中快速切换AI模型（如 Sonnet ↔ Opus ↔ Haiku） |  |
+| | `Alt + T`  | 开启或关闭 **"思考模式"** （Extended Thinking），让Claude在回答前进行更深入的推理 |  |
+| | `?` | 显示所有可用的快捷键帮助信息 |  |
+| **文本编辑与输入** | `Esc + Esc` (双击) | ① **清除当前输入** / ② 在空输入时，可**快速回退**（Rewind）对话状态，撤销最近的AI操作 |  |
+| | `\ + Enter` | 换行 |  |
+| | `Ctrl + A` | 光标跳到**当前行的行首** |  |
+| | `Ctrl + E` | 光标跳到**当前行的行尾** |  |
+| | `Ctrl + U` | **删除**从光标位置到**行首**的所有内容 |  |
+| | `Ctrl + K` | **删除**从光标位置到**行尾**的所有内容 |  |
+| | `Ctrl + W` | **删除光标前的一个单词** |  |
+| | `Alt/Option + F/←` | 光标**向前**移动一个**单词**（至下一个单词首） |  |
+| | `Alt/Option + B/→` | 光标**向后**移动一个**单词**（至上一个单词首） |  |
+| **后台与任务管理** | `Ctrl + B` | 将当前任务**挂起**并放到**后台**运行，不阻塞终端的其他操作 |  |
+| | `Ctrl + T` | 切换后台任务列表 |  |
+| | `Ctrl + F` (按两次) | **强制终止**所有后台运行的Agent进程 |  |
+| | `↑` / `↓` | 在输入框中浏览**之前输入过的命令或提示词历史** |  |
+| **特殊输入前缀** | `!` | **直接执行Bash命令**，绕过Claude，命令输出会作为上下文提供给AI |  |
+| | `/` | **呼出斜杠命令菜单**，用于快速执行内置或自定义的指令 |  |
+| | `@` | **引用文件**，输入`@`加文件名，Claude会将文件内容包含在上下文中 |  |
 
 # 19 /命令
 
@@ -2226,6 +2332,67 @@ Agent 中的 Hooks 配置
 | `/` | `/command` | 触发内置命令、内置 Skills 或自定义 Skills/Commands | `/review` | — |
 | `!` | `!<bash命令>` | 直接执行 Shell 命令，绕过 AI 处理，节省 Token | `!git status` | 等价于在终端直接运行，但比「帮我查看 git 状态」省 Token |
 | `@` | `@<文件路径>` | 将文件内容注入当前上下文 | `@src/api/users.ts` | 比手动粘贴代码更精准，支持多文件 |
+
+## 19.1 自定义斜杠命令
+
+- 项目级：.claude/commands/xxx.md
+- 用户级：~/.claude/commands/xxx.md
+
+带所有参数的命令：使用 $ARGUMENTS 占位符代表所有参数
+```md
+Fix issue #$ARGUMENTS following our coding standards
+```
+
+带位置参数的命令：使用 $1, $2, $3 表示单个参数
+```md
+---
+argument-hint: [pr-number] [priority] [assignee]
+description: Review pull request with priority and assignee
+---
+
+Review PR #$1 with priority $2 and assign to $3.
+Focus on security, performance, and code style.
+```
+
+Git 提交命令：带有 bash 执行和文件引用的高级命令
+```md
+---
+allowed-tools: Bash(git add:*), Bash(git status:*), Bash(git commit:*)
+argument-hint: [message]
+description: Create a git commit
+---
+
+## Context
+
+- Current git status: !`git status`
+- Current git diff: !`git diff HEAD`
+- Current branch: !`git branch --show-current`
+- Recent commits: !`git log --oneline -10`
+
+## Your task
+
+Based on the above changes, create a single git commit.
+```
+
+带模型覆盖的命令:指定模型并禁用自动调用
+```md
+---
+description: Perform deep code analysis
+model: claude-opus-4-8
+disable-model-invocation: true
+---
+
+Perform a comprehensive analysis of this codebase focusing on:
+- Architecture patterns
+- Potential scalability issues
+- Security vulnerabilities
+- Performance bottlenecks
+```
+
+最佳实践：
+- 参数： 使用 $ARGUMENTS 占位符来表示动态值
+- Bash 执行： 使用 !`command` 在处理前运行命令
+- 文件引用： 使用 @filename 包含文件内容
 
 # 20 输出样式
 定制 Claude Code 的交互风格和响应方式，使其适配软件开发之外的更多使用场景，同时保留运行本地脚本、读写文件、跟踪待办事项等核心功能。
@@ -2304,6 +2471,8 @@ Agent 中的 Hooks 配置
 | Subagents      | 专注型任务，只需关注结果           | 单向汇报（结果返回主代理） | 低    |
 | Agent Teams    | 需要讨论与协作的复杂工作           | 多向通信（队友直接互发消息） | 中    |
 | Git Worktree  | 多个任务需要隔离的代码环境         | 完全独立（各自的工作目录） | 中    |
+| Agent View    | 多个独立后台任务的统一监控与调度   | 单屏总览（窥视/回复/附加） | 低    |
+| 动态工作流     | 大规模审计/迁移/交叉验证研究       | 脚本编排（循环/分支/对抗审查） | 高    |
 
 ## 21.1 Subagents
 主 Claude 可以创建多个 Subagent，每个 Subagent 负责一个特定的子任务。  
@@ -2436,6 +2605,399 @@ Subagent 只能与主 Agent 通信，无法直接互相交流，适合任务相�
 >cd .claude/worktrees/feature-auth
 >claude  # 直接启动，自动关联分支
 >```
+
+## 21.4 Agent View
+
+通过 `claude agents` 打开的 agent view 是所有后台会话的一个屏幕：什么正在运行、什么需要你的输入、什么已完成。可以在一个屏幕调度新会话、一目了然地查看它们的状态，只在需要时才介入。
+
+每个后台会话都是一个完整的 Claude Code 对话，在没有终端连接的情况下继续运行——随时打开它、回复并离开。Agent view 属于研究预览版，需要 Claude Code v2.1.139 或更高版本（用 `claude --version` 检查）。
+
+适用场景：有多个独立任务、不需要盯着每一步时——调度一个 bug 修复、一个 PR 审查和一个不稳定测试调查作为三行，在另一个窗口继续自己的工作，等某一行显示需要你或有结果时再检查。
+
+### 21.4.1 快速开始
+
+>```bash
+># 打开 agent view（按 Esc 返回 shell，会话继续运行）
+>claude agents
+>
+># 或从 shell 直接调度一个后台会话
+>claude --bg "investigate the flaky test"
+>```
+
+1. **调度会话**：在底部输入框输入任务描述按 `Enter`，启动新的后台会话并显示为一行。每条提示都会启动一个自己的新会话，可并行运行多个；每个会话独立消耗订阅配额。
+2. **窥视和回复**：用箭头键选择一行，按 `Space` 打开窥视面板查看最近输出或等待的问题，输入回复按 `Enter` 发送，无需离开 agent view。
+3. **附加和分离**：在一行上按 `Enter` 或 `→` 附加进入完整对话；在空提示上按 `←` 分离返回表格。
+4. **引入现有会话**：在普通 `claude` 会话中运行 `/bg`，或在空提示上按 `←` 后台化该会话并一步打开 agent view。
+
+调度的会话在关闭 agent view 后继续运行，由独立的监督进程托管，所以可以关掉终端稍后再回来；下次打开 agent view 时这些会话会重新出现。普通会话中提示页脚的 `←` 提示会计算等待你的后台代理数量（如 `← 2 agents`）。
+
+### 21.4.2 读取会话状态
+
+列表按状态分组：固定的会话和需要输入的在顶部，`Ready for review` 和 `Needs input` 排在 `Working` 和 `Completed` 上方。每行显示名称（可用 `/color` 着色）、当前活动和年龄。
+
+| 状态 | 图标显示 | 含义 |
+| ---- | ---- | ---- |
+| 工作中 | 动画 | 正在积极运行工具或生成响应 |
+| 需要输入 | 黄色 | 等待你的特定问题或权限决定 |
+| 空闲 | 暗淡 | 没有事做，准备接收下一个提示 |
+| 已完成 | 绿色 | 任务成功完成 |
+| 失败 | 红色 | 任务以错误结束 |
+| 已停止 | 灰色 | 被 `Ctrl+X` 或 `claude stop` 停止 |
+
+- 行右边缘的 `#N` 标签是会话打开/处理的拉取请求：黄色=待审查或检查失败、绿色=检查通过且无阻塞审查、紫色=已合并、灰色=草稿或关闭。收集结果时看编号变绿即可审查合并；多个 PR 显示为 `3 PRs`。
+- 每行的单行摘要由 Haiku-class 模型生成：工作中的行显示会话说它正在做什么（最多每 15 秒刷新），被阻止的行显示它提出的问题。
+- 默认列出你启动的每个后台会话、跨越所有项目；`claude agents --cwd <path>` 可限定到一个项目。交互式会话在被 `/bg` 后台化之前不会出现；subagents 和 teammates 生成的会话不单独成行。
+- 当本地后台会话需要输入、完成或失败时，agent view 还会通过配置的终端通知频道发送通知（v2.1.198+）。
+
+### 21.4.3 窥视、附加与组织
+
+窥视与回复（`Space`）：
+
+- 等待你的会话显示确切问题，可直接输入回复发送；多选问题可按数字键选择；其他被阻止的会话按 `Tab` 用建议的回复填充输入；用 `!` 前缀回复以发送 Bash 命令。
+- 用 `↑` / `↓` 窥视相邻会话而不关闭面板，`→` 直接附加。
+
+附加与分离：
+
+- 按 `Enter` 或 `→` 附加后就是完整的交互式会话，命令、快捷键都有效；Claude 会先发布一段你离开期间发生了什么的简短回顾。用 `PgUp/PgDn` 滚动，`Ctrl+O` 进记录模式。
+- 分离永远不会停止后台会话：空提示上的 `←`、`Ctrl+Z`、`/exit`、双 `Ctrl+C/D` 都让它继续跑；要从内部结束会话运行 `/stop`。
+- 在前台运行的会话中，空提示上按 `←` 会后台化该会话并打开 agent view（可在 `/config` 中用 `leftArrowOpensAgents` 关闭此快捷键）。
+
+组织列表：
+
+| 操作 | 快捷键 |
+| ---- | ---- |
+| 切换"按状态/按目录"分组 | `Ctrl+S` |
+| 固定到顶部并在空闲时保持进程运行 | `Ctrl+T` |
+| 重命名会话 | `Ctrl+R` |
+| 上/下移动会话 | `Shift+↑` / `Shift+↓` |
+| 折叠组（在组标题上） | `Enter` |
+| 停止会话；两秒内再按一次删除 | `Ctrl+X` |
+
+注意：删除会同时删除 Claude 为其创建的 worktree（含未提交更改），删除前先提交想保留的工作；对话记录仍保留在本机，可通过 `claude --resume` 访问。
+
+过滤：在调度输入框输入 `a:<name>`（运行指定代理的会话）、`s:<state>`（给定状态的会话，`s:blocked` 为所有等待你的）、`#<number>` 或 PR URL（处理该拉取请求的会话）进行过滤而不是调度。
+
+快捷键速查（视图内按 `?` 查看全部）：
+
+| 快捷键 | 操作 |
+| ---- | ---- |
+| `↑` / `↓` | 在行之间移动 |
+| `Enter` | 附加到选定会话（输入有文本则调度） |
+| `Space` | 打开/关闭窥视面板 |
+| `Shift+Enter` | 调度并立即附加 |
+| `→` | 附加到选定会话 |
+| `Alt+1..9` | 附加到当前目录的第 1–9 个会话 |
+| `Tab` | 浏览 subagents / 应用建议 |
+| `Ctrl+G` | 在 `$VISUAL`/`$EDITOR` 中打开调度提示 |
+| `Esc` | 关闭面板、清除输入或退出 |
+| `Ctrl+C` | 清除输入；两次退出 |
+| `?` | 显示所有快捷键 |
+
+### 21.4.4 调度新代理
+
+**方式一：从 agent view 输入框**
+
+在输入框输入提示按 `Enter` 启动新的后台会话，会话从提示自动命名（可稍后 `Ctrl+R` 重命名）。输入前缀控制启动方式：
+
+| 输入 | 效果 |
+| ---- | ---- |
+| `<agent-name> <prompt>` 或 `@<agent-name>` | 以指定自定义 subagent 作为主代理运行（同名时 subagent 优先于存储库） |
+| `@<repo>` | 提及一个存储库以在该目录运行会话（`@` 会列出可选目标） |
+| `/<command>` | 建议 skills 和 commands 作为提示调度 |
+| `! <command>` | 运行 shell 命令作为后台作业而不是 Claude 会话，不调用模型；输出保留约五分钟后自动清理 |
+| `#<number>` / PR URL | 选择已在处理该 PR 的会话而不是新建 |
+| `Shift+Enter` | 调度并立即附加 |
+
+- 新会话默认在打开 agent view 的目录运行。要调度到其他目录：在该目录中打开 `claude agents`；或在父目录用 `@<repo>` 提及子存储库（含 `.claude/worktrees/` 下注册的 worktree）；或直接 cd 过去执行 `claude --bg "<prompt>"`。
+- 粘贴超过 800 字符的文本会折叠为 `[Pasted text #N]` 占位符保持输入单行；再次粘贴相同文本可展开查看/编辑。
+- 一小部分命令在 agent view 本身运行而不调度：`/exit`、`/quit`、`/logout`、`/login`、`/model`。
+- 将重复任务打包为 skill，可以从 agent view 多次启动相同工作流而无需重新输入提示。
+
+**方式二：从会话内部**
+
+>```bash
+>/background   # 别名 /bg
+>/bg run the test suite and fix any failures   # 可附带额外指令
+>```
+
+后台化会保持当前的权限模式；原始启动的配置标志（`--mcp-config`、`--strict-mcp-config`、`--settings`、`--add-dir`、`--plugin-dir`、`--fallback-model`、`--allow-dangerously-skip-permissions`）也会传递到后台会话。退出仍有后台工作运行的交互式会话时，对话框提供 `Move to background and exit` 选项，将会话移到后台再返回 shell。
+
+**方式三：从 shell**
+
+>```bash
+># 启动直接进入后台的会话（提示是位置参数，不是 -p 值）
+>claude --bg "investigate the flaky SettingsChangeDetector test"
+>
+># 用指定 subagent 作为主代理
+>claude --agent code-reviewer --bg "address review comments on PR 1234"
+>
+># 自定义显示名称
+>claude --bg --name "flaky-test-fix" "investigate the flaky test"
+>```
+
+后台化后打印会话短 ID 和管理命令（`claude agents` / `claude attach <id>` / `claude logs <id>` / `claude stop <id>`）。
+
+**模型与权限模式**
+
+- agent view 标题中的模型是调度默认值（来自用户设置的 `model`）。在输入框输入 `/model <name>` 设置本次运行的调度覆盖（带 `(session)` 标记，不写入设置文件），`/model default` 恢复；也可为整个视图传 `claude agents --model opus`。
+- 单个会话覆盖：`claude --bg --model`，或附加后在会话内 `/model` 切换。
+- 权限模式取决于启动方式：用 `/bg` 或 `←` 后台化保持当前模式；从输入框调度或 `claude --bg` 使用该目录设置中的 `defaultMode`（或 subagent frontmatter 的 `permissionMode`）。
+- 打开时统一指定默认值：`claude agents --permission-mode plan --model opus --effort high`；也接受 `--dangerously-skip-permissions` 及其 `--allow-` 变体（首次需交互接受免责声明）。
+- `claude agents` 还接受与 `claude` 相同的 `--settings`、`--add-dir`、`--plugin-dir`、`--mcp-config`、`--strict-mcp-config`，既作用于视图本身也传递给它调度的每个会话。
+
+**文件编辑如何隔离**
+
+每个后台会话在你的工作目录中启动，但在编辑文件前会被移入 `.claude/worktrees/` 下的隔离 git worktree，所以并行会话可以读取相同的检出但各自写入自己的副本。
+
+跳过 worktree 的情况：
+
+- 会话已经在链接的 git worktree 内（无论谁创建的）
+- 工作目录不是 git 存储库且没有配置 `WorktreeCreate` hook
+- 写入在工作目录外
+
+git worktree 不实用的存储库可将 `worktree.bgIsolation` 设置为 `"none"` 关闭隔离（后台会话随后直接编辑工作副本，提交或切换分支前仍会询问）：
+
+>```json
+>{
+>  "worktree": {
+>    "bgIsolation": "none"
+>  }
+>}
+>```
+
+从 v2.1.198 起，隔离在 worktree 中的后台会话会自动提交、推送自己的分支并打开草稿拉取请求（永不推送到 `main`/`master`，永不强制推送或合并；被告知不要开 PR 或无远程时跳过），PR 打开后行上出现 `#N` 标签。
+
+### 21.4.5 从 shell 管理会话
+
+每个后台会话有一个短 ID（即 `~/.claude/jobs/` 下的目录名），可从 shell 使用，适合脚本编写或不想打开 agent view 时：
+
+| 命令 | 目的 |
+| ---- | ---- |
+| `claude agents` | 打开 agent view（`--cwd <path>` 限定项目、`--json` 以 JSON 输出活跃会话） |
+| `claude attach <id>` | 在此终端附加到会话 |
+| `claude logs <id>` | 打印会话的最近输出 |
+| `claude stop <id>` | 停止会话（别名 `claude kill`） |
+| `claude respawn <id>` / `respawn --all` | 重新启动会话（保持对话完整），如更新二进制后 |
+| `claude rm <id>` | 从列表删除会话（有未提交更改的 worktree 会与会话行一起保留并打印路径） |
+| `claude daemon status` | 打印监督进程的状态、版本、socket 目录和 worker 数量 |
+| `claude daemon stop --any [--keep-workers]` | 停止监督进程；加 `--keep-workers` 保留后台会话供下一个 supervisor 重连 |
+
+### 21.4.6 后台会话如何被托管
+
+- 后台会话由**每用户监督进程（supervisor）**托管，在你第一次后台会话或打开 agent view 时自动启动，与终端和 agent view 分离——关闭 agent view、关闭 shell，调度的工作照常进行。
+- 监督进程保持一个预热的 worker 就绪避免冷启动；使用与交互式会话相同的凭证认证；提供商选择变量（`CLAUDE_CODE_USE_BEDROCK`、`ANTHROPIC_DEFAULT_*_MODEL` 等）从调度每个会话的 shell 中读取。
+- 积极工作、等待输入或有终端连接的会话保持其进程运行；完成且未连接地坐了约一小时后，监督进程停止其进程释放资源（用 `Ctrl+T` 固定的会话除外）。下次附加、窥视或回复时，监督进程从中断处启动新进程恢复会话。
+- 会话进程被停止/重启/更新期间启动的后台工作会被交付给下一个进程接管：后台 shell 命令报告为已完成及其输出、动态工作流从中断处恢复、后台子代理从其记录恢复。
+- 机器睡眠时会话被保留，唤醒时进程恢复并重新连接；关机会停止运行中的会话（下次打开显示为失败，附加/窥视/回复任一操作即从中断处重启）。
+
+状态存储位置：
+
+| 路径 | 内容 |
+| ---- | ---- |
+| `~/.claude/daemon.log` | 监督进程日志 |
+| `~/.claude/daemon/roster.json` | 运行中的后台会话列表，用于重启后重连 |
+| `~/.claude/jobs/<id>/state.json` | agent view 中显示的每会话状态 |
+| `~/.claude/jobs/<id>/tmp/` | 每会话临时目录（写入不提示权限），删除会话时移除 |
+
+每个后台会话都设置了 `CLAUDE_JOB_DIR` 环境变量指向其 jobs 目录，shell 命令可将临时文件写入 `$CLAUDE_JOB_DIR/tmp` 避免与并行会话冲突。
+
+### 21.4.7 限制与常见故障排除
+
+限制：
+
+- **速率限制适用**：后台会话消耗订阅用量与交互式相同，十个并行代理的配额消耗约为一个代理的十倍。
+- **会话是本地的**：在你的机器上运行，睡眠时保留、关机时停止。
+- **worktree 随会话删除**：删除在其 worktree 中编辑文件的会话前请先提交更改；有未推送提交或未提交更改的 worktree 会与会话行一起保留。
+
+常见故障排除：
+
+| 问题 | 处理 |
+| ---- | ---- |
+| `claude agents` 只列出 subagents 不开视图 | 运行 `claude update` 升级；或检查是否设置了 `disableAgentView` / 环境变量 `CLAUDE_CODE_DISABLE_AGENT_VIEW` |
+| 调度失败 `Could not resolve authentication method` | 确认已 `/login` 或配置了 API 密钥，然后 `claude daemon stop --any --keep-workers`，让下一个命令启动读取存储凭证的新监督进程 |
+| 后台服务没有响应 | 监督进程可能停滞：`claude daemon stop --any --keep-workers`，新的会在下次 `claude agents` 或 `claude --bg` 时自动启动 |
+| 会话在关闭机器后显示为失败 | 正常现象，附加、窥视或回复该会话即可从中断处重启 |
+| `.claude/worktrees/` 填满 | `git worktree list` 列出剩余条目，`git worktree remove <path>` 删除已不需要的 |
+
+## 21.5 动态工作流
+
+动态工作流（Dynamic Workflow）是一个 JavaScript 脚本，可大规模编排子代理：Claude 为你描述的任务编写脚本，运行时在后台执行它，同时你的会话保持响应，最后返回结果而不是逐轮记录。
+
+适用场景：代码库范围的错误扫描、数百文件迁移、需要相互交叉检查来源的研究问题，以及值得从多个独立角度起草再相互评审的困难计划——即任务大于一个对话能协调的范围，或想把编排固化为可读取、可重跑的脚本时。
+
+注：需要 Claude Code v2.1.154 或更高版本；所有付费计划可用（Pro 需在 `/config` 的 "Dynamic workflows" 行启用）；在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上也可用。
+
+与其它并行机制的区别在于**谁掌握计划**：
+
+| | 子代理 | Skills | Agent Teams | 工作流 |
+| ---- | ---- | ---- | ---- | ---- |
+| 它是什么 | Claude 生成的工作者 | Claude 遵循的指令 | 监督对等会话的主导代理 | 运行时执行的脚本 |
+| 谁决定接下来运行什么 | Claude，逐轮 | Claude，遵循提示 | 主导代理，逐轮 | 脚本 |
+| 中间结果在哪里 | Claude 的上下文窗口 | Claude 的上下文窗口 | 共享任务列表 | 脚本变量 |
+| 什么是可重复的 | 工作者定义 | 指令 | 团队定义 | 编排本身 |
+| 规模 | 每轮几个委派任务 | 同子代理 | 少数长期运行的对等体 | 数十到数百个代理/次 |
+| 中断 | 重启轮次 | 重启轮次 | 队友继续运行 | 同一会话内可恢复 |
+
+工作流将计划移入代码：循环、分支和中间结果由脚本持有，Claude 的上下文只保留最终答案。还能应用可重复的质量模式——如让独立代理对彼此的发现做对抗性审查、或从多角度起草计划并相互权衡，得到比单次通过更可信的结果。
+
+### 21.5.1 运行捆绑工作流
+
+>```bash
+># 内置工作流：跨许多来源调查一个问题
+>/deep-research What changed in the Node.js permission model between v20 and v22?
+>
+># 列出并查看运行中的工作流
+>/workflows
+>```
+
+捆绑工作流：
+
+| 命令 | 它做什么 |
+| ---- | ---- |
+| `/deep-research <question>` | 在多个角度上扇出网络搜索问题，获取并交叉检查来源，对每个声明投票，返回过滤掉未通过交叉检查声明的引用报告（需 WebSearch 工具可用） |
+
+流程：
+
+1. **允许工作流**：CLI 提示是否允许（选项：是运行 / 是且本项目不再询问 / `Ctrl+G` 查看原始脚本 / 否取消；`Tab` 可在启动前调整提示）。
+2. **观看进度**：`/workflows` 选择运行按 Enter 打开进度视图，显示每个阶段及其代理计数、令牌总数和经过时间；输入框下方任务面板也会出现一行进度摘要（按 ↓ 聚焦，Enter 展开）。
+3. **阅读报告**：完成后报告进入会话，引用每个声明的来源；无法验证的声明列为未验证而不是计为驳回（v2.1.196+）。
+
+进度视图按键：
+
+| 键 | 操作 |
+| ---- | ---- |
+| `↑` / `↓` | 选择一个阶段或代理 |
+| `Enter` 或 `→` | 深入选定阶段，再深入代理读取其提示、最近工具调用和结果 |
+| `Esc` 或 `←` | 返回上一级 |
+| `j` / `k` | 当代理详情溢出时在其中滚动 |
+| `f` | 按状态过滤选定阶段的代理列表（再次按下循环切换） |
+| `p` | 暂停或恢复运行 |
+| `x` | 停止选定代理；焦点在运行上时停止整个工作流 |
+| `r` | 重启选定的运行中代理 |
+| `s` | 保存运行的脚本作为命令 |
+
+### 21.5.2 让 Claude 编写工作流
+
+两种触发方式：
+
+**方式一：提示中包含关键字 `ultracode`**
+
+>```
+>ultracode: audit every API endpoint under src/routes/ for missing auth checks
+>```
+
+Claude 突出显示该关键字，并为任务编写工作流脚本而不是逐轮处理；用自然语言（如"使用工作流"）请求也等效。误触时可按 `Option+W`（macOS）/ `Alt+W`（Win/Linux）忽略该提示的突出显示，或在 `/config` 中关闭 Ultracode 关键字触发。（v2.1.160 之前的关键字为 `workflow`）
+
+**方式二：`/effort ultracode` 让 Claude 自动决定**
+
+>```bash
+>/effort ultracode           # = xhigh 推理努力 + 自动工作流编排
+>claude --effort ultracode   # 启动时就启用（v2.1.203+）
+>```
+
+启用后 Claude 为会话中每个实质性任务规划工作流，单个请求可能变成一系列工作流（理解代码 → 进行更改 → 验证）。持续当前会话，新会话重置，日常用 `/effort high` 退回。仅在支持 xhigh 努力的模型上可用。
+
+**运行前批准计划**
+
+| 权限模式 | 提示时机 |
+| ---- | ---- |
+| 默认 / 接受编辑 | 每次运行，除非已对该工作流选择"是，不再询问" |
+| 自动 | 仅首次启动；同意记录到用户设置后不再提示；ultracode 启用时完全跳过 |
+| 绕过权限 / `claude -p` / Agent SDK | 从不提示，立即启动 |
+
+无论会话模式如何，工作流生成的子代理始终以 `acceptEdits` 运行并继承工具允许列表（文件编辑自动批准）；shell 命令、网络获取和不在允许列表的 MCP 工具仍可能在运行中提示——长跑前先把所需命令加进允许列表。
+
+**保存工作流以供重用**
+
+运行 `/workflows`，选择要保留的运行按 `s`：
+
+- 项目级 `.claude/workflows/`：随仓库共享给所有人
+- 用户级 `~/.claude/workflows/`：所有项目可用，仅自己可见
+
+保存后在未来的会话中作为 `/<name>` 命令运行（与捆绑工作流一起出现在 `/` 自动完成中）；同名时项目级优先。单体仓库中项目工作流从工作目录到仓库根之间每个已存在的 `.claude/workflows/` 加载，多个同名定义时运行离工作目录最近的那个。
+
+**传递输入（args）**
+
+保存的工作流通过全局变量 `args` 接收输入。Claude 以结构化数据传入，脚本可直接在 `args` 上调用数组和对象方法；省略时为 `undefined`。
+
+>```
+>> Run /triage-issues on issues 1024, 1025, and 1030
+>```
+
+**典型提示形状**
+
+| 任务形状 | 示例提示要点 |
+| ---- | ---- |
+| 审计许多文件的同一问题（扇出 + 对抗验证） | audit every route handler for missing auth checks, adversarially verify each finding |
+| 修复直到检查通过 | run npx tsc --noEmit and keep fixing until it passes or two rounds make no progress |
+| 并行迁移大量文件（隔离副本防冲突） | migrate every component from styled-components to Tailwind, each file in its own isolated copy |
+| 审查每个改动文件并汇总排名 | review every file changed in this PR, then merge findings into one ranked summary |
+| 跨多来源研究（内置 /deep-research 即此类） | research how our competitors handle rate limiting in parallel, then compare |
+| 找问题直到列表停止增长 | find flaky tests, stop once two rounds in a row find nothing new |
+
+**保存的脚本长什么样**
+
+>```javascript
+>export const meta = {
+>  name: 'audit-routes',
+>  description: 'Audit every route handler for missing auth checks',
+>}
+>
+>const found = await agent('List every .ts file under src/routes/.', {
+>  schema: { type: 'object', required: ['files'], properties: { files: { type: 'array', items: { type: 'string' } } } },
+>})
+>
+>const audits = await pipeline(found.files, file =>
+>  agent(`Audit ${file} for missing authentication checks.`, { label: file }),
+>)
+>
+>return audits.filter(Boolean)
+>```
+
+主体是带顶级 `await` 的纯 JavaScript：`agent()` 生成一个子代理（schema 可强制结构化输出），`pipeline(items, ...stages)` 让每个条目独立地依次通过各阶段（阶段间无屏障）。一般无需手写，需要修改时让 Claude 引导完成。
+
+### 21.5.3 行为与限制
+
+| 约束 | 原因 |
+| ---- | ---- |
+| 无中途用户输入 | 仅代理权限提示可以暂停运行；需要在阶段之间人工签署的任务，把每个阶段作为其自己的工作流运行 |
+| 脚本本身无文件系统/shell 访问 | 代理负责读取、写入和运行命令，脚本只协调代理 |
+| 最多 16 个并发代理（CPU 核心有限的机器上更少） | 限制本地资源使用 |
+| 每次运行最多 1,000 个代理总数 | 防止失控循环 |
+
+暂停后恢复：停止的运行可以恢复——已完成的代理返回缓存结果，其余实时运行（`/workflows` 中选中按 `p`，或让 Claude 使用相同脚本重新启动）。恢复仅在**同一 Claude Code 会话**中有效；如果工作流运行时退出 Claude Code，下一个会话将从头启动工作流。
+
+每次运行的脚本会写入会话目录下 `~/.claude/projects/` 中，Claude 会收到该路径（可以直接要它提供），可打开查看、对比历史版本或编辑后要求从新版本重启。
+
+### 21.5.4 成本控制
+
+- 工作流生成许多代理，单次运行的令牌消耗可能远高于对话式处理同一任务，计入计划使用量和速率限制。
+- **Large workflow 警告**：当工作流调度超过 25 个代理、或预计令牌总数超过 150 万时，任务面板的进度行显示警告（v2.1.203+）。警告仅建议性，不暂停不限制；设置了大小指南后阈值替换为指南值；ultracode 启用的会话不显示警告。
+- 模型路由：每个代理默认使用会话模型；脚本可将阶段路由到不同模型；`CLAUDE_CODE_SUBAGENT_MODEL` 环境变量覆盖两者。大型运行前检查 `/model`；描述任务时可要求 Claude 为不需要最强模型的阶段使用较小模型。
+- 提交大任务前先小范围试运行（一个目录而非整个仓库）；`/workflows` 视图显示每个代理的令牌用量，可随时停止运行而不丢失已完成的工作。
+
+大小指南（`/config` 的 Dynamic workflow size 设置，v2.1.202+，以建议形式发送给 Claude，其他规模的提示仍可覆盖）：
+
+| 值 | 发送给 Claude 的指导 |
+| ---- | ---- |
+| `unrestricted` | 无指南（默认） |
+| `small` | 目标少于 5 个代理 |
+| `medium` | 目标少于 15 个代理 |
+| `large` | 目标少于 50 个代理 |
+
+更改在下一个提示时生效；运行时代理上限不受设置影响。
+
+### 21.5.5 开关
+
+为自己关闭：
+
+- `/config` 中切换 "Dynamic workflows" 关闭（在会话中持续）
+- `~/.claude/settings.json` 设置 `"disableWorkflows": true`
+- 环境变量 `CLAUDE_CODE_DISABLE_WORKFLOWS=1`（启动时读取）
+
+为整个组织关闭：在托管设置中设置 `"disableWorkflows": true`，或使用 Claude Code 管理员设置页面的开关。
+
+禁用后的效果：捆绑工作流命令不可用，`ultracode` 关键字不再触发运行，`ultracode` 从 `/effort` 菜单中移除。
 
 # Claude Code GitHub Actions
 待续

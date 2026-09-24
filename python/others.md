@@ -68,28 +68,43 @@ print(module.glb['debug'])  # 输出 True
 ```
 
 # yield
+用来创建生成器函数。生成器函数是一种特殊的函数，它可以返回一个惰性迭代器
+
+惰性迭代器是一种可以像列表一样循环遍历的对象，但是不像列表，惰性迭代器不会把它的内容存储在内存中
+
+yield 的作用是让函数暂停执行，并返回一个值给调用者
+
+当再次调用函数时，它会从上次暂停的地方继续执行，直到遇到下一个 yield 或者结束
 
 
 ```python
-# 用来创建生成器函数。生成器函数是一种特殊的函数，它可以返回一个惰性迭代器
-# 惰性迭代器是一种可以像列表一样循环遍历的对象，但是不像列表，惰性迭代器不会把它的内容存储在内存中
-#  yield 的作用是让函数暂停执行，并返回一个值给调用者
-# 当再次调用函数时，它会从上次暂停的地方继续执行，直到遇到下一个 yield 或者结束
-
+# 示例1
 def generator_function():
-  yield 1
-  yield 2
-gen=generator_function()
-for value in gen:
-  print(value)
+  yield 1 # yield会吐出1，然后暂停，等待下次唤醒
+  yield 2 
+gen=generator_function() # 返回一个生成器对象 gen
+for value in gen: # 执行gen()并返回一个值给value，到第3次时没有 yield 了，抛出 StopIteration，for 循环捕获到这个信号，循环结束。
+  print(value) 
+```
 
-# 定义一个生成器函数，用来读取文件的每一行
+    1
+    2
+    
+
+
+```python
+# 示例2
 def read_file(filename):
+  '''一个生成器函数，用来读取文件的每一行'''
   with open(filename) as f:
     for line in f:
       yield line # 返回一行内容并暂停
 
+def process(row):
+   pass # 对输入的一行内容进行处理
 
+for row in read_file("10GB.log"):
+    process(row)   # 内存占用始终恒定
 ```
 
 
@@ -135,11 +150,194 @@ print(gen.throw(ValueError, "Invalid value")) # Error
 
 ```
 
-# async/await
+
+```python
+# 示例3：AI模型的流式输出
+
+# 非流式：等模型全部生成完
+response = client.chat.completions.create(
+    model="gpt-4o",
+    messages=[{"role": "user", "content": "讲个故事"}]
+)
+full_text = response.choices[0].message.content  # 一次性拿到全部
+
+# 流式：每个 token 到就立刻 yield 出去
+response = client.chat.completions.create(
+    model="gpt-4o",
+    messages=[{"role": "user", "content": "讲个故事"}],
+    stream=True,   # 关键参数：开启流式
+)
+for chunk in response:            # response 本身是一个生成器
+    token = chunk.choices[0].delta.content
+    if token:
+        print(token, end="", flush=True)  # 逐 token 打印
+```
 
 
 ```python
-# 见async/await.py
+# 示例4；做 AI 应用后端（如 FastAPI），通常用 SSE 把 token 持续推给前端。框架要求你用生成器来产出数据
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+
+app = FastAPI()
+
+def llm_stream(prompt: str):
+    """这是一个生成器：模型产出多少就推多少，不等全部完成"""
+    for chunk in client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": prompt}],
+        stream=True,
+    ):
+        token = chunk.choices[0].delta.content
+        if token:
+            yield token   # 每产出一个 token，立刻发送给浏览器
+
+@app.get("/chat")
+def chat(prompt: str):
+    return StreamingResponse(llm_stream(prompt), media_type="text/event-stream")
+```
+
+
+```python
+# 异步生成器（async def + yield）是 Web 后端、网络编程的基础设施
+import asyncio
+
+async def ticker():
+    for i in range(3):
+        await asyncio.sleep(1)
+        yield i        # 异步生成器：每 1 秒吐一个值
+
+async def main():
+    async for t in ticker():
+        print(t)
+
+asyncio.run(main())
+```
+
+
+```python
+# 示例5：在RAG中检索结果可以先推给用户，再边生成边推送答案
+async def rag_stream(query: str):
+    # 第一步：检索（用户立刻看到"正在检索..."）
+    yield {"type": "status", "content": "正在检索知识库..."}
+    docs = await search(query)
+    yield {"type": "sources", "content": [d.title for d in docs]}
+
+    # 第二步：把检索结果喂给模型，边生成边推送
+    async for token in llm.astream(build_prompt(query, docs)):
+        yield {"type": "token", "content": token}
+```
+
+
+```python
+# 示例6：数据流水线（把"读取 → 清洗 → 转换 → 写入"各环节用生成器串联，每步之间只传递一条数据，而不是传递整个列表）
+def read_logs(path):
+    for line in open(path):
+        yield line
+
+def filter_errors(lines):
+    for line in lines:
+        if "ERROR" in line:
+            yield line
+
+def extract_fields(lines):
+    for line in lines:
+        yield parse(line)
+
+# 像水管一样一节接一节，全程几乎不占内存
+for record in extract_fields(filter_errors(read_logs("app.log"))):
+    save(record)
+```
+
+
+```python
+# 数学题、游戏开发中的无限地图生成、音乐播放列表循环等，都是"无限但用多少取多少"的思路。
+from itertools import count, cycle
+
+for i in count(1):        # 无限自然数
+    if i > 100: break
+    print(i)
+
+sawtooth = cycle([1, 2, 3])  # 无限循环序列
+```
+
+# async/await
+asyncio 提供了一种高效的方式来处理并发任务，特别适用于 I/O 密集型操作
+
+一个线程里跑很多协程，谁遇到 await（等待 I/O）就主动让出执行权，事件循环（event loop）去调度其他就绪的协程。
+
+- async def ： 定义一个协程函数。注意：调用它不会执行，只返回一个协程对象，必须被 await 或交给事件循环驱动。
+- await ： 暂停在这里，把 CPU 让出去，等这个操作完成后再从断点恢复。它只挂起当前协程，不阻塞整个线程。
+- asyncio.run() ： 程序入口，创建事件循环并运行主协程。
+
+为什么需要它：程序大量时间花在等待上（等网络响应、等文件读写、等数据库查询）等待时 CPU 是闲着的。async/await 让一个线程在等待时切换去执行别的任务，而不是干等或开一堆线程（线程有切换开销和内存成本）。
+
+适用场景：高 I/O 并发（爬虫、API 网关、聊天服务器）。不适用：纯 CPU 密集计算（那要用多进程）。
+
+
+```python
+import asyncio
+import time
+
+async def fetch(name, delay):
+    print(f"{name} 开始")
+    await asyncio.sleep(delay)   # 模拟网络等待
+    return f"{name} 的结果"
+
+# 并发执行三个任务，总耗时 ≈ 最慢的那个
+start = time.perf_counter()
+results = await asyncio.gather(fetch("A", 2), fetch("B", 1), fetch("C", 3))
+elapsed = time.perf_counter() - start
+print(results)
+print(f"并发总耗时: {elapsed:.2f}s  (若串行执行应为 2+1+3=6s)")
+
+# Jupyter 里直接 await，不需要 asyncio.run()
+# async def main():
+#     results = await asyncio.gather(fetch("A", 2), fetch("B", 1), fetch("C", 3))
+#     print(results)
+
+# asyncio.run(main()) 
+```
+
+    A 开始
+    B 开始
+    C 开始
+    ['A 的结果', 'B 的结果', 'C 的结果']
+    并发总耗时: 3.00s  (若串行执行应为 2+1+3=6s)
+    
+
+## 核心概念
+- 协程  
+一个特殊的函数，可以在执行过程中暂停，并在稍后恢复执行。协程通过 async def 关键字定义，并通过 await 关键字暂停执行，等待异步操作完成。
+```py
+import asyncio
+
+async def say_hello():
+    print("Hello")
+    await asyncio.sleep(1)
+    print("World")
+```
+- 事件循环  
+负责调度和执行协程。它不断地检查是否有任务需要执行，并在任务完成后调用相应的回调函数。
+```py
+async def main():
+    await say_hello()
+
+asyncio.run(main())
+```
+- 任务  
+对协程的封装，表示一个正在执行或将要执行的协程。可以通过 asyncio.create_task() 函数创建任务，并将其添加到事件循环中。
+```py
+async def main():
+    task = asyncio.create_task(say_hello())
+    await task
+```
+- Future  
+表示异步操作结果的对象。它通常用于底层 API，表示一个尚未完成的操作。可以通过 await 关键字等待 Future 完成。
+```py
+async def main():
+    future = asyncio.Future()
+    await future
 ```
 
 # 装饰器（decorator）

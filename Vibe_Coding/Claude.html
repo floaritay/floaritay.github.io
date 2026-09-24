@@ -482,7 +482,7 @@
             <span class="sep">/</span>
             <span>Vibe_Coding</span>
         </nav>
-<div class="meta-date">最后更新: 2026-06-14</div>
+<div class="meta-date">最后更新: 2026-09-21</div>
         <article class="markdown-body">
 <h1 id="1">1 简介</h1>
 <p>...</p>
@@ -871,9 +871,21 @@ claude<span class="w"> </span>--resume<span class="w"> </span><span class="s2">&
    └── CLAUDE.md          # 仅在处理 tests/ 文件时加载           
 </code></pre></div>
 
+<p>优先级：
+1. 企业版：/etc/claude-code/managed-settings.json（最高优先级）
+2. 项目本地：.claude/settings.local.json（个人，git忽略）
+3. 项目共享：.claude/settings.json（团队设置）
+4. 用户全局：~/.claude/settings.json（个人默认值）</p>
 <h2 id="61-claudemd">6.1 CLAUDE.md</h2>
 <p>在项目根目录执行 <code>/init</code> 命令，Claude 会自动扫描你的代码库，然后生成一份专属于项目的 CLAUDE.md 文件。</p>
 <p>这是 Claude 进入项目时第一个读取的文件，相当于项目欢迎手册。</p>
+<blockquote>
+<p>CLAUDE.md 位置（每次会话都会加载）<br />
+项目 (团队)：./CLAUDE.md 或 ./.claude/CLAUDE.md<br />
+项目 (个人，git忽略)：./CLAUDE.local.md<br />
+用户 (所有项目)：~/.claude/CLAUDE.md<br />
+组织策略 (受管理)：/etc/claude-code/CLAUDE.md  </p>
+</blockquote>
 <p>CLAUDE.md 放置在项目根目录，所有团队成员共享，它告诉 Claude：这个项目是什么、如何运行、有什么约定。</p>
 <p>Claude 会自动递归读取父目录中的 CLAUDE.md。子文件夹内可再放一个 CLAUDE.md，Claude 会将两层指令合并理解。</p>
 <p>CLAUDE.md 结构示例：</p>
@@ -966,9 +978,23 @@ claude<span class="w"> </span>--resume<span class="w"> </span><span class="s2">&
 </code></pre></div>
 
 <h2 id="63-claudesettingsjson">6.3 .claude/settings.json</h2>
-<p>团队共享的配置文件，控制 Claude 允许或禁止执行哪些操作，作为团队安全基线。</p>
+<p>配置文件，控制 Claude 的环境变量，允许或禁止执行哪些操作。</p>
 <p>示例如下</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
+  <span class="s2">&quot;env&quot;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">&quot;ANTHROPIC_AUTH_TOKEN&quot;</span><span class="p">:</span> <span class="s2">&quot;xxxxxxxxxxxxxx&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;ANTHROPIC_BASE_URL&quot;</span><span class="p">:</span> <span class="s2">&quot;https://xxx.xxx&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;ANTHROPIC_DEFAULT_FABLE_MODEL&quot;</span><span class="p">:</span> <span class="s2">&quot;deepseek-v4-flash[1M]&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;ANTHROPIC_DEFAULT_HAIKU_MODEL&quot;</span><span class="p">:</span> <span class="s2">&quot;deepseek-v4-flash[1M]&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;ANTHROPIC_DEFAULT_OPUS_MODEL&quot;</span><span class="p">:</span> <span class="s2">&quot;deepseek-v4-flash[1M]&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;ANTHROPIC_DEFAULT_SONNET_MODEL&quot;</span><span class="p">:</span> <span class="s2">&quot;deepseek-v4-flash[1M]&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;API_TIMEOUT_MS&quot;</span><span class="p">:</span> <span class="s2">&quot;3000000&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;CLAUDE_CODE_EFFORT_LEVEL&quot;</span><span class="p">:</span> <span class="s2">&quot;max&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;NODE_TLS_REJECT_UNAUTHORIZED&quot;</span><span class="p">:</span> <span class="s2">&quot;0&quot;</span>
+  <span class="p">},</span>
+   <span class="s2">&quot;enabledPlugins&quot;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">&quot;document-skills@anthropic-agent-skills&quot;</span><span class="p">:</span> <span class="n">true</span>
+  <span class="p">},</span>
   <span class="s2">&quot;permissions&quot;</span><span class="p">:</span> <span class="p">{</span>
     <span class="s2">&quot;allow&quot;</span><span class="p">:</span> <span class="p">[</span>
       <span class="s2">&quot;Bash(npm run *)&quot;</span><span class="p">,</span>
@@ -984,6 +1010,89 @@ claude<span class="w"> </span>--resume<span class="w"> </span><span class="s2">&
 <span class="p">}</span>
 </code></pre></div>
 
+<h3 id="631">6.3.1 环境变量</h3>
+<table>
+<thead>
+<tr>
+<th>环境变量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ANTHROPIC_API_KEY</td>
+<td>用于直接认证的 API 密钥</td>
+</tr>
+<tr>
+<td>ANTHROPIC_MODEL</td>
+<td>默认模型（可被 --model 覆盖）</td>
+</tr>
+<tr>
+<td>ANTHROPIC_DEFAULT_OPUS_MODEL</td>
+<td>固定 'opus' 别名所指向的模型</td>
+</tr>
+<tr>
+<td>ANTHROPIC_DEFAULT_SONNET_MODEL</td>
+<td>固定 'sonnet' 别名所指向的模型</td>
+</tr>
+<tr>
+<td>ANTHROPIC_BASE_URL</td>
+<td>覆盖 API 端点（代理/网关）</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_EFFORT_LEVEL</td>
+<td>设置努力程度：low/medium/high/xhigh/max/auto</td>
+</tr>
+<tr>
+<td>MAX_THINKING_TOKENS</td>
+<td>最大扩展思考令牌数（0 = 关闭）</td>
+</tr>
+<tr>
+<td>ENABLE_PROMPT_CACHING_1H</td>
+<td>选择加入 1 小时提示缓存 TTL</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_SAFE_MODE</td>
+<td>启用安全模式（与 --safe-mode 相同）</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENABLE_AUTO_MODE</td>
+<td>在 Bedrock/Vertex/Foundry 上启用自动模式</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_1M_CONTEXT</td>
+<td>关闭 1M‑token 上下文窗口</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_CRON</td>
+<td>禁用计划任务</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_USE_BEDROCK</td>
+<td>通过 AWS Bedrock 路由请求</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_USE_VERTEX</td>
+<td>通过 Google Vertex AI 路由请求</td>
+</tr>
+<tr>
+<td>BASH_DEFAULT_TIMEOUT_MS</td>
+<td>bash 命令的默认超时时间（默认 120000）</td>
+</tr>
+<tr>
+<td>MCP_TIMEOUT</td>
+<td>MCP 服务器启动超时时间（毫秒）</td>
+</tr>
+<tr>
+<td>DISABLE_TELEMETRY</td>
+<td>禁用遥测数据收集</td>
+</tr>
+<tr>
+<td>CLAUDECODE</td>
+<td>在 Claude Code 子进程中设置为 1</td>
+</tr>
+</tbody>
+</table>
 <h2 id="64-claudesettingslocaljson">6.4 .claude/settings.local.json</h2>
 <p>个人本地权限覆盖，临时放开或收紧某些权限，不影响团队其他成员。</p>
 <p>示例如下</p>
@@ -1015,6 +1124,7 @@ claude<span class="w"> </span>--resume<span class="w"> </span><span class="s2">&
 <h2 id="66-clauderules">6.6 .claude/rules/</h2>
 <p>将 CLAUDE.md 中的规则拆分模块化存放，Claude 在整个会话中始终遵守。适合存放长期稳定执行的行为约定，避免 CLAUDE.md 过于臃肿。</p>
 <p>示例：rules/code-style.md</p>
+<p>注：带有 paths: 前置元数据 glob - 只有在读取匹配文件时才会加载它们。</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Code Style Rules</span>
 
 <span class="o">-</span> <span class="n">TypeScript</span> <span class="n">严格模式</span><span class="err">，</span><span class="n">禁用</span> <span class="nb">any</span> <span class="n">类型</span>
@@ -1208,7 +1318,84 @@ claude<span class="w"> </span>--resume<span class="w"> </span><span class="s2">&
 </code></pre></div>
 
 <p>注意： Auto Memory 是本地机器级别的，同一 Git 仓库的所有 worktree 和子目录共享一个记忆目录，但不会跨机器或云环境同步。</p>
-<h2 id="74-memory">7.4 /memory 命令与快捷键</h2>
+<h2 id="74-rules">7.4 Rules</h2>
+<p>区分：</p>
+<ol>
+<li><strong><code>CLAUDE.md</code></strong>：单文件全局指令，每个会话都会加载。</li>
+<li><strong><code>.claude/rules/*.md</code></strong>：规则分片系统，支持<strong>路径条件加载</strong>，解决大项目 CLAUDE.md 膨胀问题。</li>
+<li><strong>Auto‑memory</strong>：<code>~/.claude/projects/&lt;project&gt;/memory</code>，Claude自动生成。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>企业级</td>
+<td><code>~/.claude/enterprise/rules/</code></td>
+<td>组织统一规范</td>
+</tr>
+<tr>
+<td>用户全局rules</td>
+<td><code>~/.claude/rules/</code></td>
+<td>本机所有项目生效</td>
+</tr>
+<tr>
+<td>项目rules</td>
+<td><code>./.claude/rules/</code></td>
+<td>仓库内，可提交git，团队共享</td>
+</tr>
+</tbody>
+</table>
+<p>注：只会加载目录下 <strong><code>.md</code> 文件</strong>；<code>.txt/.json</code> 会被忽略，所以放 <code>INDEX.txt</code> 做人读索引，不会吃token。</p>
+<p>项目级目录结构示例</p>
+<div class="highlight"><pre><span></span><code>your‑project/
+├─ CLAUDE.md                  # 每次会话加载
+└─ .claude/
+   ├─ settings.json
+   ├─ settings.local.json
+   └─ rules/                  # rules根目录
+      ├─ INDEX.txt            # 人看的目录清单，不会被agent加载
+      ├─ global‑always.md     # 无paths：会话启动直接加载
+      ├─ backend.md           # 带paths：匹配文件才加载
+      ├─ frontend.md
+      ├─ testing.md
+      ├─ security.md
+      └─ db/                  # 支持子文件夹递归扫描
+         └─ db‑pattern.md
+</code></pre></div>
+
+<p>rule 文件内部格式：YAML frontmatter + markdown正文</p>
+<p>frontmatter 关键字段：
+- <code>paths</code>：数组，glob匹配；不写paths → 会话启动直接加载；写paths → 只有操作匹配路径的文件才加载这条规则；节省上下文token。
+- 没有其他强制字段，不像 memory 有 <code>type/name/description</code>。</p>
+<p>glob语法支持：
+- <code>src/**/*.ts</code> → src下所有ts递归匹配
+- <code>tests/**/*</code> → 整个tests目录
+- <code>**/*.py</code> → 仓库全部py文件</p>
+<p>示例：路径限定规则（只处理src/api文件时才进上下文）</p>
+<div class="highlight"><pre><span></span><code>---
+paths:
+
+  <span class="k">-</span> &quot;src/api/**/*.ts&quot;
+  <span class="k">-</span> &quot;src/controllers/**/*.ts&quot;
+---
+<span class="gh">#</span> Backend API开发规范
+<span class="gu">##</span> 响应格式
+所有接口统一返回：
+``ts
+{code:number,data:T,msg:string}
+``
+
+<span class="k">-</span> 错误必须走统一异常中间件，不要裸写try‑catch返回http body
+<span class="k">-</span> 数据库操作必须使用事务，写操作禁止裸写SQL拼接
+</code></pre></div>
+
+<h2 id="75-memory">7.5 /memory 命令与快捷键</h2>
 <p>在 Claude Code 会话中输入 /memory，可以：
 - 查看当前会话加载的所有 CLAUDE.md 和规则文件列表
 - 切换 Auto Memory 的开启/关闭状态
@@ -3179,112 +3366,8 @@ hooks:
 </tr>
 </tbody>
 </table>
-<h2 id="173">17.3 交互式会话斜杠命令</h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">命令类型</th>
-<th style="text-align: left;">命令 / 标志</th>
-<th style="text-align: left;">描述</th>
-<th style="text-align: left;">示例</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>会话与上下文</strong></td>
-<td style="text-align: left;"><code>/init</code></td>
-<td style="text-align: left;">在当前目录创建 <code>CLAUDE.md</code> 文件，固化项目规范、常用命令等上下文。</td>
-<td style="text-align: left;"><code>/init</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>/compact</code></td>
-<td style="text-align: left;"><strong>上下文压缩</strong>。在上下文窗口将满时，压缩对话历史为摘要，节省空间。</td>
-<td style="text-align: left;"><code>/compact</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>/clear</code></td>
-<td style="text-align: left;"><strong>硬重置</strong>。完全清除当前对话历史，从头开始一个全新的会话。</td>
-<td style="text-align: left;"><code>/clear</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>模型与工具</strong></td>
-<td style="text-align: left;"><code>/model</code></td>
-<td style="text-align: left;">在会话中动态切换 AI 模型，无需退出重启。</td>
-<td style="text-align: left;"><code>/model sonnet</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>/permissions</code></td>
-<td style="text-align: left;">管理特定文件读取或命令执行权限，平衡效率与安全。</td>
-<td style="text-align: left;"><code>/permissions</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>/add-dir &lt;path&gt;</code></td>
-<td style="text-align: left;">在会话中动态添加新目录，扩展 Claude 的视野。</td>
-<td style="text-align: left;"><code>/add-dir /path/to/another/project</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>帮助</strong></td>
-<td style="text-align: left;"><code>/help</code></td>
-<td style="text-align: left;">在 REPL 界面中显示所有可用的斜杠命令列表。</td>
-<td style="text-align: left;"><code>/help</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="174">17.4 效率和快捷键</h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">命令类型</th>
-<th style="text-align: left;">命令 / 标志</th>
-<th style="text-align: left;">描述</th>
-<th style="text-align: left;">示例</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>通用快捷键</strong></td>
-<td style="text-align: left;"><code>Ctrl+C</code></td>
-<td style="text-align: left;">中断当前正在进行的 AI 操作或模型生成。</td>
-<td style="text-align: left;"><code>Ctrl+C</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Ctrl+L</code></td>
-<td style="text-align: left;">清空当前终端屏幕内容，但不影响对话历史和会话状态。</td>
-<td style="text-align: left;"><code>Ctrl+L</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Shift + Tab</code></td>
-<td style="text-align: left;">在 <code>normal</code>, <code>auto-accept</code>, <code>plan</code> 等模式间切换。</td>
-<td style="text-align: left;"><code>Shift + Tab</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>操作与编辑</strong></td>
-<td style="text-align: left;"><code>Esc + Esc</code>（双击 ESC）</td>
-<td style="text-align: left;">在会话中直接编辑上一次发送的消息内容，无需重新输入。</td>
-<td style="text-align: left;"><code>Esc + Esc</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Shift + Enter</code></td>
-<td style="text-align: left;">在会话中换行输入，方便编写多行消息或粘贴代码。</td>
-<td style="text-align: left;"><code>Shift + Enter</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><code>#</code></td>
-<td style="text-align: left;">在行首使用 <code>#</code> 可以直接将指令或注释写入 <code>CLAUDE.md</code> 文件。</td>
-<td style="text-align: left;"><code># 这个项目使用 async/await</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="175">17.5 部分参数讲解</h2>
-<h3 id="1751-agents">17.5.1 --agents</h3>
+<h2 id="173">17.3 部分参数讲解</h2>
+<h3 id="1731-agents">17.3.1 --agents</h3>
 <p>接收 JSON 对象，用于定义一个或多个自定义子代理。每个子代理需配置唯一名称作为键，值为包含以下字段的对象：</p>
 <table>
 <thead>
@@ -3332,7 +3415,7 @@ hooks:
 <span class="p">}</span><span class="err">&#39;</span>
 </code></pre></div>
 
-<h3 id="1752-system-prompt">17.5.2 --system-prompt</h3>
+<h3 id="1732-system-prompt">17.3.2 --system-prompt</h3>
 <table>
 <thead>
 <tr>
@@ -3377,20 +3460,20 @@ hooks:
 <tr>
 <td style="text-align: left;"><strong>全局通用</strong></td>
 <td style="text-align: left;"><code>Ctrl + C</code></td>
-<td style="text-align: left;">中断当前操作（如AI生成的内容）</td>
-<td style="text-align: left;">AI生成的回复偏离预期，立马打断。</td>
+<td style="text-align: left;">中断当前操作或清除输入</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + D</code></td>
 <td style="text-align: left;">退出当前Claude Code会话（相当于 <code>/exit</code>）</td>
-<td style="text-align: left;">完成工作，准备离开终端。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + L</code></td>
-<td style="text-align: left;"><strong>清屏</strong>，仅清除终端显示，会话和上下文保留</td>
-<td style="text-align: left;">屏幕太乱，希望有个干净的界面。</td>
+<td style="text-align: left;">清除终端显示，会话和上下文保留</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
@@ -3401,134 +3484,137 @@ hooks:
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + R</code></td>
-<td style="text-align: left;"><strong>反向搜索</strong>命令/输入历史（类似于终端历史搜索）</td>
+<td style="text-align: left;"><strong>反向搜索</strong>命令/输入历史</td>
 <td style="text-align: left;">想快速复用很久之前输入过的一条复杂指令，无需反复按 <code>↑</code> 翻找。</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>Ctrl + O</code></td>
+<td style="text-align: left;">切换思考视图</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>模式与模型切换</strong></td>
 <td style="text-align: left;"><code>Shift + Tab</code></td>
 <td style="text-align: left;">循环切换权限模式：普通 → 自动接受 → 计划 → 普通</td>
-<td style="text-align: left;">想批量执行修改时切换到自动接受模式，或在计划模式下让Claude只出方案不执行。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Alt + P</code> (Mac) / <code>Alt + P</code> (Win/Linux)</td>
+<td style="text-align: left;"><code>Alt + P</code></td>
 <td style="text-align: left;">在会话中快速切换AI模型（如 Sonnet ↔ Opus ↔ Haiku）</td>
-<td style="text-align: left;">处理复杂任务时需要更强大的模型（如Opus），或省钱时换用轻量模型（如Haiku）。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Alt + T</code> (Mac) / <code>Alt + T</code> (Win/Linux)</td>
+<td style="text-align: left;"><code>Alt + T</code></td>
 <td style="text-align: left;">开启或关闭 <strong>"思考模式"</strong> （Extended Thinking），让Claude在回答前进行更深入的推理</td>
-<td style="text-align: left;">处理需要严密逻辑的代码重构或复杂算法设计时。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>?</code></td>
 <td style="text-align: left;">显示所有可用的快捷键帮助信息</td>
-<td style="text-align: left;">想不起来某个快捷键时，随时查阅。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>文本编辑与输入</strong></td>
 <td style="text-align: left;"><code>Esc + Esc</code> (双击)</td>
 <td style="text-align: left;">① <strong>清除当前输入</strong> / ② 在空输入时，可<strong>快速回退</strong>（Rewind）对话状态，撤销最近的AI操作</td>
-<td style="text-align: left;">AI改坏了代码，想一键撤销到之前的对话状态，比Git更快。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Shift + Enter</code></td>
-<td style="text-align: left;">在输入框中<strong>换行</strong>（而不发送消息），支持多行输入</td>
-<td style="text-align: left;">编写多行指令或粘贴包含换行符的代码块。</td>
+<td style="text-align: left;"><code>\ + Enter</code></td>
+<td style="text-align: left;">换行</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + A</code></td>
 <td style="text-align: left;">光标跳到<strong>当前行的行首</strong></td>
-<td style="text-align: left;">想修改或删除输入行开头的文字。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + E</code></td>
 <td style="text-align: left;">光标跳到<strong>当前行的行尾</strong></td>
-<td style="text-align: left;">想追加内容到当前输入的末尾。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + U</code></td>
 <td style="text-align: left;"><strong>删除</strong>从光标位置到<strong>行首</strong>的所有内容</td>
-<td style="text-align: left;">输入了一大段，想完全推倒重来。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + K</code></td>
 <td style="text-align: left;"><strong>删除</strong>从光标位置到<strong>行尾</strong>的所有内容</td>
-<td style="text-align: left;">删除光标之后的部分，保留光标之前的内容。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + W</code></td>
 <td style="text-align: left;"><strong>删除光标前的一个单词</strong></td>
-<td style="text-align: left;">想逐个单词地修正输入，比逐字删除快。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Alt/Option + F</code></td>
+<td style="text-align: left;"><code>Alt/Option + F/←</code></td>
 <td style="text-align: left;">光标<strong>向前</strong>移动一个<strong>单词</strong>（至下一个单词首）</td>
-<td style="text-align: left;">在长文本中快速跳转到下一个关键词。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
-<td style="text-align: left;"><code>Alt/Option + B</code></td>
+<td style="text-align: left;"><code>Alt/Option + B/→</code></td>
 <td style="text-align: left;">光标<strong>向后</strong>移动一个<strong>单词</strong>（至上一个单词首）</td>
-<td style="text-align: left;">在长文本中快速修正之前的某个单词。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>后台与任务管理</strong></td>
 <td style="text-align: left;"><code>Ctrl + B</code></td>
 <td style="text-align: left;">将当前任务<strong>挂起</strong>并放到<strong>后台</strong>运行，不阻塞终端的其他操作</td>
-<td style="text-align: left;">让Claude在后台执行耗时的任务（如测试或编译），你可以同时去做别的事。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + T</code></td>
-<td style="text-align: left;"><strong>打开/关闭</strong>任务列表面板，查看所有后台运行的任务及其状态</td>
-<td style="text-align: left;">想查看后台任务进度、停止任务或唤醒一个后台任务。</td>
+<td style="text-align: left;">切换后台任务列表</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>Ctrl + F</code> (按两次)</td>
 <td style="text-align: left;"><strong>强制终止</strong>所有后台运行的Agent进程</td>
-<td style="text-align: left;">某个后台任务卡死，需要彻底关闭。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>↑</code> / <code>↓</code></td>
 <td style="text-align: left;">在输入框中浏览<strong>之前输入过的命令或提示词历史</strong></td>
-<td style="text-align: left;">想快速复用或微调之前输入过的复杂指令。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>特殊输入前缀</strong></td>
 <td style="text-align: left;"><code>!</code></td>
 <td style="text-align: left;"><strong>直接执行Bash命令</strong>，绕过Claude，命令输出会作为上下文提供给AI</td>
-<td style="text-align: left;">想快速执行<code>ls</code>查看文件或<code>git status</code>并将结果告诉Claude。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>/</code></td>
 <td style="text-align: left;"><strong>呼出斜杠命令菜单</strong>，用于快速执行内置或自定义的指令</td>
-<td style="text-align: left;">执行<code>/init</code>初始化项目，或<code>/compact</code>压缩上下文。</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><code>@</code></td>
 <td style="text-align: left;"><strong>引用文件</strong>，输入<code>@</code>加文件名，Claude会将文件内容包含在上下文中</td>
-<td style="text-align: left;">想让Claude分析某个特定文件的内容，不用手动复制粘贴。</td>
+<td style="text-align: left;"></td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li><strong>建议</strong>：记住 <code>Ctrl + C</code>（中断）、<code>Ctrl + L</code>（清屏）、<code>Shift + Tab</code>（模式切换）、<code>Esc + Esc</code>（回退）这四个核心快捷键，基本就能覆盖绝大多数场景，帮助提升操作效率。</li>
-</ul>
 <h1 id="19">19 /命令</h1>
 <table>
 <thead>
@@ -3849,6 +3935,63 @@ hooks:
 </tr>
 </tbody>
 </table>
+<h2 id="191">19.1 自定义斜杠命令</h2>
+<ul>
+<li>项目级：.claude/commands/xxx.md</li>
+<li>用户级：~/.claude/commands/xxx.md</li>
+</ul>
+<p>带所有参数的命令：使用 $ARGUMENTS 占位符代表所有参数</p>
+<div class="highlight"><pre><span></span><code>Fix issue #$ARGUMENTS following our coding standards
+</code></pre></div>
+
+<p>带位置参数的命令：使用 $1, $2, $3 表示单个参数</p>
+<div class="highlight"><pre><span></span><code>---
+argument-hint: [pr-number] [priority] [assignee]
+<span class="gu">description: Review pull request with priority and assignee</span>
+<span class="gu">---</span>
+
+Review PR <span class="ni">#<span class="math-inline">\(1 with priority \)</span>2</span> and assign to $3.
+Focus on security, performance, and code style.
+</code></pre></div>
+
+<p>Git 提交命令：带有 bash 执行和文件引用的高级命令</p>
+<div class="highlight"><pre><span></span><code>---
+allowed-tools: Bash(git add:*), Bash(git status:*), Bash(git commit:*)
+argument-hint: [message]
+<span class="gu">description: Create a git commit</span>
+<span class="gu">---</span>
+
+<span class="gu">## Context</span>
+
+<span class="k">-</span><span class="w"> </span>Current git status: !<span class="sb">`git status`</span>
+<span class="k">-</span><span class="w"> </span>Current git diff: !<span class="sb">`git diff HEAD`</span>
+<span class="k">-</span><span class="w"> </span>Current branch: !<span class="sb">`git branch --show-current`</span>
+<span class="k">-</span><span class="w"> </span>Recent commits: !<span class="sb">`git log --oneline -10`</span>
+
+<span class="gu">## Your task</span>
+
+Based on the above changes, create a single git commit.
+</code></pre></div>
+
+<p>带模型覆盖的命令:指定模型并禁用自动调用</p>
+<div class="highlight"><pre><span></span><code>---
+description: Perform deep code analysis
+model: claude-opus-4-8
+<span class="gu">disable-model-invocation: true</span>
+<span class="gu">---</span>
+
+Perform a comprehensive analysis of this codebase focusing on:
+
+<span class="k">-</span><span class="w"> </span>Architecture patterns
+<span class="k">-</span><span class="w"> </span>Potential scalability issues
+<span class="k">-</span><span class="w"> </span>Security vulnerabilities
+<span class="k">-</span><span class="w"> </span>Performance bottlenecks
+</code></pre></div>
+
+<p>最佳实践：
+- 参数： 使用 $ARGUMENTS 占位符来表示动态值
+- Bash 执行： 使用 !<code>command</code> 在处理前运行命令
+- 文件引用： 使用 @filename 包含文件内容</p>
 <h1 id="20">20 输出样式</h1>
 <p>定制 Claude Code 的交互风格和响应方式，使其适配软件开发之外的更多使用场景，同时保留运行本地脚本、读写文件、跟踪待办事项等核心功能。</p>
 <p>其本质是通过修改系统提示（System Prompt），改变 Claude Code 的交互逻辑和响应风格。</p>
@@ -3959,6 +4102,18 @@ keep-coding-instructions: false  # 是否保留默认编码相关指令
 <td>多个任务需要隔离的代码环境</td>
 <td>完全独立（各自的工作目录）</td>
 <td>中</td>
+</tr>
+<tr>
+<td>Agent View</td>
+<td>多个独立后台任务的统一监控与调度</td>
+<td>单屏总览（窥视/回复/附加）</td>
+<td>低</td>
+</tr>
+<tr>
+<td>动态工作流</td>
+<td>大规模审计/迁移/交叉验证研究</td>
+<td>脚本编排（循环/分支/对抗审查）</td>
+<td>高</td>
 </tr>
 </tbody>
 </table>
@@ -4125,6 +4280,694 @@ git<span class="w"> </span>worktree<span class="w"> </span>prune
 claude<span class="w">  </span><span class="c1"># 直接启动，自动关联分支</span>
 </code></pre></div>
 
+<h2 id="214-agent-view">21.4 Agent View</h2>
+<p>通过 <code>claude agents</code> 打开的 agent view 是所有后台会话的一个屏幕：什么正在运行、什么需要你的输入、什么已完成。可以在一个屏幕调度新会话、一目了然地查看它们的状态，只在需要时才介入。</p>
+<p>每个后台会话都是一个完整的 Claude Code 对话，在没有终端连接的情况下继续运行——随时打开它、回复并离开。Agent view 属于研究预览版，需要 Claude Code v2.1.139 或更高版本（用 <code>claude --version</code> 检查）。</p>
+<p>适用场景：有多个独立任务、不需要盯着每一步时——调度一个 bug 修复、一个 PR 审查和一个不稳定测试调查作为三行，在另一个窗口继续自己的工作，等某一行显示需要你或有结果时再检查。</p>
+<h3 id="2141">21.4.1 快速开始</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 打开 agent view（按 Esc 返回 shell，会话继续运行）</span>
+claude<span class="w"> </span>agents
+
+<span class="c1"># 或从 shell 直接调度一个后台会话</span>
+claude<span class="w"> </span>--bg<span class="w"> </span><span class="s2">&quot;investigate the flaky test&quot;</span>
+</code></pre></div>
+
+<ol>
+<li><strong>调度会话</strong>：在底部输入框输入任务描述按 <code>Enter</code>，启动新的后台会话并显示为一行。每条提示都会启动一个自己的新会话，可并行运行多个；每个会话独立消耗订阅配额。</li>
+<li><strong>窥视和回复</strong>：用箭头键选择一行，按 <code>Space</code> 打开窥视面板查看最近输出或等待的问题，输入回复按 <code>Enter</code> 发送，无需离开 agent view。</li>
+<li><strong>附加和分离</strong>：在一行上按 <code>Enter</code> 或 <code>→</code> 附加进入完整对话；在空提示上按 <code>←</code> 分离返回表格。</li>
+<li><strong>引入现有会话</strong>：在普通 <code>claude</code> 会话中运行 <code>/bg</code>，或在空提示上按 <code>←</code> 后台化该会话并一步打开 agent view。</li>
+</ol>
+<p>调度的会话在关闭 agent view 后继续运行，由独立的监督进程托管，所以可以关掉终端稍后再回来；下次打开 agent view 时这些会话会重新出现。普通会话中提示页脚的 <code>←</code> 提示会计算等待你的后台代理数量（如 <code>← 2 agents</code>）。</p>
+<h3 id="2142">21.4.2 读取会话状态</h3>
+<p>列表按状态分组：固定的会话和需要输入的在顶部，<code>Ready for review</code> 和 <code>Needs input</code> 排在 <code>Working</code> 和 <code>Completed</code> 上方。每行显示名称（可用 <code>/color</code> 着色）、当前活动和年龄。</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>图标显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作中</td>
+<td>动画</td>
+<td>正在积极运行工具或生成响应</td>
+</tr>
+<tr>
+<td>需要输入</td>
+<td>黄色</td>
+<td>等待你的特定问题或权限决定</td>
+</tr>
+<tr>
+<td>空闲</td>
+<td>暗淡</td>
+<td>没有事做，准备接收下一个提示</td>
+</tr>
+<tr>
+<td>已完成</td>
+<td>绿色</td>
+<td>任务成功完成</td>
+</tr>
+<tr>
+<td>失败</td>
+<td>红色</td>
+<td>任务以错误结束</td>
+</tr>
+<tr>
+<td>已停止</td>
+<td>灰色</td>
+<td>被 <code>Ctrl+X</code> 或 <code>claude stop</code> 停止</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>行右边缘的 <code>#N</code> 标签是会话打开/处理的拉取请求：黄色=待审查或检查失败、绿色=检查通过且无阻塞审查、紫色=已合并、灰色=草稿或关闭。收集结果时看编号变绿即可审查合并；多个 PR 显示为 <code>3 PRs</code>。</li>
+<li>每行的单行摘要由 Haiku-class 模型生成：工作中的行显示会话说它正在做什么（最多每 15 秒刷新），被阻止的行显示它提出的问题。</li>
+<li>默认列出你启动的每个后台会话、跨越所有项目；<code>claude agents --cwd &lt;path&gt;</code> 可限定到一个项目。交互式会话在被 <code>/bg</code> 后台化之前不会出现；subagents 和 teammates 生成的会话不单独成行。</li>
+<li>当本地后台会话需要输入、完成或失败时，agent view 还会通过配置的终端通知频道发送通知（v2.1.198+）。</li>
+</ul>
+<h3 id="2143">21.4.3 窥视、附加与组织</h3>
+<p>窥视与回复（<code>Space</code>）：</p>
+<ul>
+<li>等待你的会话显示确切问题，可直接输入回复发送；多选问题可按数字键选择；其他被阻止的会话按 <code>Tab</code> 用建议的回复填充输入；用 <code>!</code> 前缀回复以发送 Bash 命令。</li>
+<li>用 <code>↑</code> / <code>↓</code> 窥视相邻会话而不关闭面板，<code>→</code> 直接附加。</li>
+</ul>
+<p>附加与分离：</p>
+<ul>
+<li>按 <code>Enter</code> 或 <code>→</code> 附加后就是完整的交互式会话，命令、快捷键都有效；Claude 会先发布一段你离开期间发生了什么的简短回顾。用 <code>PgUp/PgDn</code> 滚动，<code>Ctrl+O</code> 进记录模式。</li>
+<li>分离永远不会停止后台会话：空提示上的 <code>←</code>、<code>Ctrl+Z</code>、<code>/exit</code>、双 <code>Ctrl+C/D</code> 都让它继续跑；要从内部结束会话运行 <code>/stop</code>。</li>
+<li>在前台运行的会话中，空提示上按 <code>←</code> 会后台化该会话并打开 agent view（可在 <code>/config</code> 中用 <code>leftArrowOpensAgents</code> 关闭此快捷键）。</li>
+</ul>
+<p>组织列表：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>快捷键</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切换"按状态/按目录"分组</td>
+<td><code>Ctrl+S</code></td>
+</tr>
+<tr>
+<td>固定到顶部并在空闲时保持进程运行</td>
+<td><code>Ctrl+T</code></td>
+</tr>
+<tr>
+<td>重命名会话</td>
+<td><code>Ctrl+R</code></td>
+</tr>
+<tr>
+<td>上/下移动会话</td>
+<td><code>Shift+↑</code> / <code>Shift+↓</code></td>
+</tr>
+<tr>
+<td>折叠组（在组标题上）</td>
+<td><code>Enter</code></td>
+</tr>
+<tr>
+<td>停止会话；两秒内再按一次删除</td>
+<td><code>Ctrl+X</code></td>
+</tr>
+</tbody>
+</table>
+<p>注意：删除会同时删除 Claude 为其创建的 worktree（含未提交更改），删除前先提交想保留的工作；对话记录仍保留在本机，可通过 <code>claude --resume</code> 访问。</p>
+<p>过滤：在调度输入框输入 <code>a:&lt;name&gt;</code>（运行指定代理的会话）、<code>s:&lt;state&gt;</code>（给定状态的会话，<code>s:blocked</code> 为所有等待你的）、<code>#&lt;number&gt;</code> 或 PR URL（处理该拉取请求的会话）进行过滤而不是调度。</p>
+<p>快捷键速查（视图内按 <code>?</code> 查看全部）：</p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code> / <code>↓</code></td>
+<td>在行之间移动</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>附加到选定会话（输入有文本则调度）</td>
+</tr>
+<tr>
+<td><code>Space</code></td>
+<td>打开/关闭窥视面板</td>
+</tr>
+<tr>
+<td><code>Shift+Enter</code></td>
+<td>调度并立即附加</td>
+</tr>
+<tr>
+<td><code>→</code></td>
+<td>附加到选定会话</td>
+</tr>
+<tr>
+<td><code>Alt+1..9</code></td>
+<td>附加到当前目录的第 1–9 个会话</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>浏览 subagents / 应用建议</td>
+</tr>
+<tr>
+<td><code>Ctrl+G</code></td>
+<td>在 <code>$VISUAL</code>/<code>$EDITOR</code> 中打开调度提示</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>关闭面板、清除输入或退出</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>清除输入；两次退出</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>显示所有快捷键</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2144">21.4.4 调度新代理</h3>
+<p><strong>方式一：从 agent view 输入框</strong></p>
+<p>在输入框输入提示按 <code>Enter</code> 启动新的后台会话，会话从提示自动命名（可稍后 <code>Ctrl+R</code> 重命名）。输入前缀控制启动方式：</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;agent-name&gt; &lt;prompt&gt;</code> 或 <code>@&lt;agent-name&gt;</code></td>
+<td>以指定自定义 subagent 作为主代理运行（同名时 subagent 优先于存储库）</td>
+</tr>
+<tr>
+<td><code>@&lt;repo&gt;</code></td>
+<td>提及一个存储库以在该目录运行会话（<code>@</code> 会列出可选目标）</td>
+</tr>
+<tr>
+<td><code>/&lt;command&gt;</code></td>
+<td>建议 skills 和 commands 作为提示调度</td>
+</tr>
+<tr>
+<td><code>! &lt;command&gt;</code></td>
+<td>运行 shell 命令作为后台作业而不是 Claude 会话，不调用模型；输出保留约五分钟后自动清理</td>
+</tr>
+<tr>
+<td><code>#&lt;number&gt;</code> / PR URL</td>
+<td>选择已在处理该 PR 的会话而不是新建</td>
+</tr>
+<tr>
+<td><code>Shift+Enter</code></td>
+<td>调度并立即附加</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>新会话默认在打开 agent view 的目录运行。要调度到其他目录：在该目录中打开 <code>claude agents</code>；或在父目录用 <code>@&lt;repo&gt;</code> 提及子存储库（含 <code>.claude/worktrees/</code> 下注册的 worktree）；或直接 cd 过去执行 <code>claude --bg "&lt;prompt&gt;"</code>。</li>
+<li>粘贴超过 800 字符的文本会折叠为 <code>[Pasted text #N]</code> 占位符保持输入单行；再次粘贴相同文本可展开查看/编辑。</li>
+<li>一小部分命令在 agent view 本身运行而不调度：<code>/exit</code>、<code>/quit</code>、<code>/logout</code>、<code>/login</code>、<code>/model</code>。</li>
+<li>将重复任务打包为 skill，可以从 agent view 多次启动相同工作流而无需重新输入提示。</li>
+</ul>
+<p><strong>方式二：从会话内部</strong></p>
+<div class="highlight"><pre><span></span><code>/background<span class="w">   </span><span class="c1"># 别名 /bg</span>
+/bg<span class="w"> </span>run<span class="w"> </span>the<span class="w"> </span><span class="nb">test</span><span class="w"> </span>suite<span class="w"> </span>and<span class="w"> </span>fix<span class="w"> </span>any<span class="w"> </span>failures<span class="w">   </span><span class="c1"># 可附带额外指令</span>
+</code></pre></div>
+
+<p>后台化会保持当前的权限模式；原始启动的配置标志（<code>--mcp-config</code>、<code>--strict-mcp-config</code>、<code>--settings</code>、<code>--add-dir</code>、<code>--plugin-dir</code>、<code>--fallback-model</code>、<code>--allow-dangerously-skip-permissions</code>）也会传递到后台会话。退出仍有后台工作运行的交互式会话时，对话框提供 <code>Move to background and exit</code> 选项，将会话移到后台再返回 shell。</p>
+<p><strong>方式三：从 shell</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 启动直接进入后台的会话（提示是位置参数，不是 -p 值）</span>
+claude<span class="w"> </span>--bg<span class="w"> </span><span class="s2">&quot;investigate the flaky SettingsChangeDetector test&quot;</span>
+
+<span class="c1"># 用指定 subagent 作为主代理</span>
+claude<span class="w"> </span>--agent<span class="w"> </span>code-reviewer<span class="w"> </span>--bg<span class="w"> </span><span class="s2">&quot;address review comments on PR 1234&quot;</span>
+
+<span class="c1"># 自定义显示名称</span>
+claude<span class="w"> </span>--bg<span class="w"> </span>--name<span class="w"> </span><span class="s2">&quot;flaky-test-fix&quot;</span><span class="w"> </span><span class="s2">&quot;investigate the flaky test&quot;</span>
+</code></pre></div>
+
+<p>后台化后打印会话短 ID 和管理命令（<code>claude agents</code> / <code>claude attach &lt;id&gt;</code> / <code>claude logs &lt;id&gt;</code> / <code>claude stop &lt;id&gt;</code>）。</p>
+<p><strong>模型与权限模式</strong></p>
+<ul>
+<li>agent view 标题中的模型是调度默认值（来自用户设置的 <code>model</code>）。在输入框输入 <code>/model &lt;name&gt;</code> 设置本次运行的调度覆盖（带 <code>(session)</code> 标记，不写入设置文件），<code>/model default</code> 恢复；也可为整个视图传 <code>claude agents --model opus</code>。</li>
+<li>单个会话覆盖：<code>claude --bg --model</code>，或附加后在会话内 <code>/model</code> 切换。</li>
+<li>权限模式取决于启动方式：用 <code>/bg</code> 或 <code>←</code> 后台化保持当前模式；从输入框调度或 <code>claude --bg</code> 使用该目录设置中的 <code>defaultMode</code>（或 subagent frontmatter 的 <code>permissionMode</code>）。</li>
+<li>打开时统一指定默认值：<code>claude agents --permission-mode plan --model opus --effort high</code>；也接受 <code>--dangerously-skip-permissions</code> 及其 <code>--allow-</code> 变体（首次需交互接受免责声明）。</li>
+<li><code>claude agents</code> 还接受与 <code>claude</code> 相同的 <code>--settings</code>、<code>--add-dir</code>、<code>--plugin-dir</code>、<code>--mcp-config</code>、<code>--strict-mcp-config</code>，既作用于视图本身也传递给它调度的每个会话。</li>
+</ul>
+<p><strong>文件编辑如何隔离</strong></p>
+<p>每个后台会话在你的工作目录中启动，但在编辑文件前会被移入 <code>.claude/worktrees/</code> 下的隔离 git worktree，所以并行会话可以读取相同的检出但各自写入自己的副本。</p>
+<p>跳过 worktree 的情况：</p>
+<ul>
+<li>会话已经在链接的 git worktree 内（无论谁创建的）</li>
+<li>工作目录不是 git 存储库且没有配置 <code>WorktreeCreate</code> hook</li>
+<li>写入在工作目录外</li>
+</ul>
+<p>git worktree 不实用的存储库可将 <code>worktree.bgIsolation</code> 设置为 <code>"none"</code> 关闭隔离（后台会话随后直接编辑工作副本，提交或切换分支前仍会询问）：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w"> </span><span class="nt">&quot;worktree&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="nt">&quot;bgIsolation&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;none&quot;</span>
+<span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>从 v2.1.198 起，隔离在 worktree 中的后台会话会自动提交、推送自己的分支并打开草稿拉取请求（永不推送到 <code>main</code>/<code>master</code>，永不强制推送或合并；被告知不要开 PR 或无远程时跳过），PR 打开后行上出现 <code>#N</code> 标签。</p>
+<h3 id="2145-shell">21.4.5 从 shell 管理会话</h3>
+<p>每个后台会话有一个短 ID（即 <code>~/.claude/jobs/</code> 下的目录名），可从 shell 使用，适合脚本编写或不想打开 agent view 时：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude agents</code></td>
+<td>打开 agent view（<code>--cwd &lt;path&gt;</code> 限定项目、<code>--json</code> 以 JSON 输出活跃会话）</td>
+</tr>
+<tr>
+<td><code>claude attach &lt;id&gt;</code></td>
+<td>在此终端附加到会话</td>
+</tr>
+<tr>
+<td><code>claude logs &lt;id&gt;</code></td>
+<td>打印会话的最近输出</td>
+</tr>
+<tr>
+<td><code>claude stop &lt;id&gt;</code></td>
+<td>停止会话（别名 <code>claude kill</code>）</td>
+</tr>
+<tr>
+<td><code>claude respawn &lt;id&gt;</code> / <code>respawn --all</code></td>
+<td>重新启动会话（保持对话完整），如更新二进制后</td>
+</tr>
+<tr>
+<td><code>claude rm &lt;id&gt;</code></td>
+<td>从列表删除会话（有未提交更改的 worktree 会与会话行一起保留并打印路径）</td>
+</tr>
+<tr>
+<td><code>claude daemon status</code></td>
+<td>打印监督进程的状态、版本、socket 目录和 worker 数量</td>
+</tr>
+<tr>
+<td><code>claude daemon stop --any [--keep-workers]</code></td>
+<td>停止监督进程；加 <code>--keep-workers</code> 保留后台会话供下一个 supervisor 重连</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2146">21.4.6 后台会话如何被托管</h3>
+<ul>
+<li>后台会话由<strong>每用户监督进程（supervisor）</strong>托管，在你第一次后台会话或打开 agent view 时自动启动，与终端和 agent view 分离——关闭 agent view、关闭 shell，调度的工作照常进行。</li>
+<li>监督进程保持一个预热的 worker 就绪避免冷启动；使用与交互式会话相同的凭证认证；提供商选择变量（<code>CLAUDE_CODE_USE_BEDROCK</code>、<code>ANTHROPIC_DEFAULT_*_MODEL</code> 等）从调度每个会话的 shell 中读取。</li>
+<li>积极工作、等待输入或有终端连接的会话保持其进程运行；完成且未连接地坐了约一小时后，监督进程停止其进程释放资源（用 <code>Ctrl+T</code> 固定的会话除外）。下次附加、窥视或回复时，监督进程从中断处启动新进程恢复会话。</li>
+<li>会话进程被停止/重启/更新期间启动的后台工作会被交付给下一个进程接管：后台 shell 命令报告为已完成及其输出、动态工作流从中断处恢复、后台子代理从其记录恢复。</li>
+<li>机器睡眠时会话被保留，唤醒时进程恢复并重新连接；关机会停止运行中的会话（下次打开显示为失败，附加/窥视/回复任一操作即从中断处重启）。</li>
+</ul>
+<p>状态存储位置：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.claude/daemon.log</code></td>
+<td>监督进程日志</td>
+</tr>
+<tr>
+<td><code>~/.claude/daemon/roster.json</code></td>
+<td>运行中的后台会话列表，用于重启后重连</td>
+</tr>
+<tr>
+<td><code>~/.claude/jobs/&lt;id&gt;/state.json</code></td>
+<td>agent view 中显示的每会话状态</td>
+</tr>
+<tr>
+<td><code>~/.claude/jobs/&lt;id&gt;/tmp/</code></td>
+<td>每会话临时目录（写入不提示权限），删除会话时移除</td>
+</tr>
+</tbody>
+</table>
+<p>每个后台会话都设置了 <code>CLAUDE_JOB_DIR</code> 环境变量指向其 jobs 目录，shell 命令可将临时文件写入 <code>$CLAUDE_JOB_DIR/tmp</code> 避免与并行会话冲突。</p>
+<h3 id="2147">21.4.7 限制与常见故障排除</h3>
+<p>限制：</p>
+<ul>
+<li><strong>速率限制适用</strong>：后台会话消耗订阅用量与交互式相同，十个并行代理的配额消耗约为一个代理的十倍。</li>
+<li><strong>会话是本地的</strong>：在你的机器上运行，睡眠时保留、关机时停止。</li>
+<li><strong>worktree 随会话删除</strong>：删除在其 worktree 中编辑文件的会话前请先提交更改；有未推送提交或未提交更改的 worktree 会与会话行一起保留。</li>
+</ul>
+<p>常见故障排除：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude agents</code> 只列出 subagents 不开视图</td>
+<td>运行 <code>claude update</code> 升级；或检查是否设置了 <code>disableAgentView</code> / 环境变量 <code>CLAUDE_CODE_DISABLE_AGENT_VIEW</code></td>
+</tr>
+<tr>
+<td>调度失败 <code>Could not resolve authentication method</code></td>
+<td>确认已 <code>/login</code> 或配置了 API 密钥，然后 <code>claude daemon stop --any --keep-workers</code>，让下一个命令启动读取存储凭证的新监督进程</td>
+</tr>
+<tr>
+<td>后台服务没有响应</td>
+<td>监督进程可能停滞：<code>claude daemon stop --any --keep-workers</code>，新的会在下次 <code>claude agents</code> 或 <code>claude --bg</code> 时自动启动</td>
+</tr>
+<tr>
+<td>会话在关闭机器后显示为失败</td>
+<td>正常现象，附加、窥视或回复该会话即可从中断处重启</td>
+</tr>
+<tr>
+<td><code>.claude/worktrees/</code> 填满</td>
+<td><code>git worktree list</code> 列出剩余条目，<code>git worktree remove &lt;path&gt;</code> 删除已不需要的</td>
+</tr>
+</tbody>
+</table>
+<h2 id="215">21.5 动态工作流</h2>
+<p>动态工作流（Dynamic Workflow）是一个 JavaScript 脚本，可大规模编排子代理：Claude 为你描述的任务编写脚本，运行时在后台执行它，同时你的会话保持响应，最后返回结果而不是逐轮记录。</p>
+<p>适用场景：代码库范围的错误扫描、数百文件迁移、需要相互交叉检查来源的研究问题，以及值得从多个独立角度起草再相互评审的困难计划——即任务大于一个对话能协调的范围，或想把编排固化为可读取、可重跑的脚本时。</p>
+<p>注：需要 Claude Code v2.1.154 或更高版本；所有付费计划可用（Pro 需在 <code>/config</code> 的 "Dynamic workflows" 行启用）；在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上也可用。</p>
+<p>与其它并行机制的区别在于<strong>谁掌握计划</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>子代理</th>
+<th>Skills</th>
+<th>Agent Teams</th>
+<th>工作流</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>它是什么</td>
+<td>Claude 生成的工作者</td>
+<td>Claude 遵循的指令</td>
+<td>监督对等会话的主导代理</td>
+<td>运行时执行的脚本</td>
+</tr>
+<tr>
+<td>谁决定接下来运行什么</td>
+<td>Claude，逐轮</td>
+<td>Claude，遵循提示</td>
+<td>主导代理，逐轮</td>
+<td>脚本</td>
+</tr>
+<tr>
+<td>中间结果在哪里</td>
+<td>Claude 的上下文窗口</td>
+<td>Claude 的上下文窗口</td>
+<td>共享任务列表</td>
+<td>脚本变量</td>
+</tr>
+<tr>
+<td>什么是可重复的</td>
+<td>工作者定义</td>
+<td>指令</td>
+<td>团队定义</td>
+<td>编排本身</td>
+</tr>
+<tr>
+<td>规模</td>
+<td>每轮几个委派任务</td>
+<td>同子代理</td>
+<td>少数长期运行的对等体</td>
+<td>数十到数百个代理/次</td>
+</tr>
+<tr>
+<td>中断</td>
+<td>重启轮次</td>
+<td>重启轮次</td>
+<td>队友继续运行</td>
+<td>同一会话内可恢复</td>
+</tr>
+</tbody>
+</table>
+<p>工作流将计划移入代码：循环、分支和中间结果由脚本持有，Claude 的上下文只保留最终答案。还能应用可重复的质量模式——如让独立代理对彼此的发现做对抗性审查、或从多角度起草计划并相互权衡，得到比单次通过更可信的结果。</p>
+<h3 id="2151">21.5.1 运行捆绑工作流</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 内置工作流：跨许多来源调查一个问题</span>
+/deep-research<span class="w"> </span>What<span class="w"> </span>changed<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>Node.js<span class="w"> </span>permission<span class="w"> </span>model<span class="w"> </span>between<span class="w"> </span>v20<span class="w"> </span>and<span class="w"> </span>v22?
+
+<span class="c1"># 列出并查看运行中的工作流</span>
+/workflows
+</code></pre></div>
+
+<p>捆绑工作流：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>它做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/deep-research &lt;question&gt;</code></td>
+<td>在多个角度上扇出网络搜索问题，获取并交叉检查来源，对每个声明投票，返回过滤掉未通过交叉检查声明的引用报告（需 WebSearch 工具可用）</td>
+</tr>
+</tbody>
+</table>
+<p>流程：</p>
+<ol>
+<li><strong>允许工作流</strong>：CLI 提示是否允许（选项：是运行 / 是且本项目不再询问 / <code>Ctrl+G</code> 查看原始脚本 / 否取消；<code>Tab</code> 可在启动前调整提示）。</li>
+<li><strong>观看进度</strong>：<code>/workflows</code> 选择运行按 Enter 打开进度视图，显示每个阶段及其代理计数、令牌总数和经过时间；输入框下方任务面板也会出现一行进度摘要（按 ↓ 聚焦，Enter 展开）。</li>
+<li><strong>阅读报告</strong>：完成后报告进入会话，引用每个声明的来源；无法验证的声明列为未验证而不是计为驳回（v2.1.196+）。</li>
+</ol>
+<p>进度视图按键：</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code> / <code>↓</code></td>
+<td>选择一个阶段或代理</td>
+</tr>
+<tr>
+<td><code>Enter</code> 或 <code>→</code></td>
+<td>深入选定阶段，再深入代理读取其提示、最近工具调用和结果</td>
+</tr>
+<tr>
+<td><code>Esc</code> 或 <code>←</code></td>
+<td>返回上一级</td>
+</tr>
+<tr>
+<td><code>j</code> / <code>k</code></td>
+<td>当代理详情溢出时在其中滚动</td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>按状态过滤选定阶段的代理列表（再次按下循环切换）</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>暂停或恢复运行</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>停止选定代理；焦点在运行上时停止整个工作流</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>重启选定的运行中代理</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>保存运行的脚本作为命令</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2152-claude">21.5.2 让 Claude 编写工作流</h3>
+<p>两种触发方式：</p>
+<p><strong>方式一：提示中包含关键字 <code>ultracode</code></strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">ultracode</span><span class="o">:</span><span class="w"> </span><span class="n">audit</span><span class="w"> </span><span class="n">every</span><span class="w"> </span><span class="n">API</span><span class="w"> </span><span class="n">endpoint</span><span class="w"> </span><span class="n">under</span><span class="w"> </span><span class="n">src</span><span class="sr">/routes/</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">missing</span><span class="w"> </span><span class="n">auth</span><span class="w"> </span><span class="n">checks</span>
+</code></pre></div>
+
+<p>Claude 突出显示该关键字，并为任务编写工作流脚本而不是逐轮处理；用自然语言（如"使用工作流"）请求也等效。误触时可按 <code>Option+W</code>（macOS）/ <code>Alt+W</code>（Win/Linux）忽略该提示的突出显示，或在 <code>/config</code> 中关闭 Ultracode 关键字触发。（v2.1.160 之前的关键字为 <code>workflow</code>）</p>
+<p><strong>方式二：<code>/effort ultracode</code> 让 Claude 自动决定</strong></p>
+<div class="highlight"><pre><span></span><code>/effort<span class="w"> </span>ultracode<span class="w">           </span><span class="c1"># = xhigh 推理努力 + 自动工作流编排</span>
+claude<span class="w"> </span>--effort<span class="w"> </span>ultracode<span class="w">   </span><span class="c1"># 启动时就启用（v2.1.203+）</span>
+</code></pre></div>
+
+<p>启用后 Claude 为会话中每个实质性任务规划工作流，单个请求可能变成一系列工作流（理解代码 → 进行更改 → 验证）。持续当前会话，新会话重置，日常用 <code>/effort high</code> 退回。仅在支持 xhigh 努力的模型上可用。</p>
+<p><strong>运行前批准计划</strong></p>
+<table>
+<thead>
+<tr>
+<th>权限模式</th>
+<th>提示时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认 / 接受编辑</td>
+<td>每次运行，除非已对该工作流选择"是，不再询问"</td>
+</tr>
+<tr>
+<td>自动</td>
+<td>仅首次启动；同意记录到用户设置后不再提示；ultracode 启用时完全跳过</td>
+</tr>
+<tr>
+<td>绕过权限 / <code>claude -p</code> / Agent SDK</td>
+<td>从不提示，立即启动</td>
+</tr>
+</tbody>
+</table>
+<p>无论会话模式如何，工作流生成的子代理始终以 <code>acceptEdits</code> 运行并继承工具允许列表（文件编辑自动批准）；shell 命令、网络获取和不在允许列表的 MCP 工具仍可能在运行中提示——长跑前先把所需命令加进允许列表。</p>
+<p><strong>保存工作流以供重用</strong></p>
+<p>运行 <code>/workflows</code>，选择要保留的运行按 <code>s</code>：</p>
+<ul>
+<li>项目级 <code>.claude/workflows/</code>：随仓库共享给所有人</li>
+<li>用户级 <code>~/.claude/workflows/</code>：所有项目可用，仅自己可见</li>
+</ul>
+<p>保存后在未来的会话中作为 <code>/&lt;name&gt;</code> 命令运行（与捆绑工作流一起出现在 <code>/</code> 自动完成中）；同名时项目级优先。单体仓库中项目工作流从工作目录到仓库根之间每个已存在的 <code>.claude/workflows/</code> 加载，多个同名定义时运行离工作目录最近的那个。</p>
+<p><strong>传递输入（args）</strong></p>
+<p>保存的工作流通过全局变量 <code>args</code> 接收输入。Claude 以结构化数据传入，脚本可直接在 <code>args</code> 上调用数组和对象方法；省略时为 <code>undefined</code>。</p>
+<div class="highlight"><pre><span></span><code>&gt; Run /triage-issues on issues 1024, 1025, and 1030
+</code></pre></div>
+
+<p><strong>典型提示形状</strong></p>
+<table>
+<thead>
+<tr>
+<th>任务形状</th>
+<th>示例提示要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>审计许多文件的同一问题（扇出 + 对抗验证）</td>
+<td>audit every route handler for missing auth checks, adversarially verify each finding</td>
+</tr>
+<tr>
+<td>修复直到检查通过</td>
+<td>run npx tsc --noEmit and keep fixing until it passes or two rounds make no progress</td>
+</tr>
+<tr>
+<td>并行迁移大量文件（隔离副本防冲突）</td>
+<td>migrate every component from styled-components to Tailwind, each file in its own isolated copy</td>
+</tr>
+<tr>
+<td>审查每个改动文件并汇总排名</td>
+<td>review every file changed in this PR, then merge findings into one ranked summary</td>
+</tr>
+<tr>
+<td>跨多来源研究（内置 /deep-research 即此类）</td>
+<td>research how our competitors handle rate limiting in parallel, then compare</td>
+</tr>
+<tr>
+<td>找问题直到列表停止增长</td>
+<td>find flaky tests, stop once two rounds in a row find nothing new</td>
+</tr>
+</tbody>
+</table>
+<p><strong>保存的脚本长什么样</strong></p>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">meta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;audit-routes&#39;</span><span class="p">,</span>
+<span class="w"> </span><span class="nx">description</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Audit every route handler for missing auth checks&#39;</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">agent</span><span class="p">(</span><span class="s1">&#39;List every .ts file under src/routes/.&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="nx">schema</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;object&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">required</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;files&#39;</span><span class="p">],</span><span class="w"> </span><span class="nx">properties</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">files</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;array&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">items</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;string&#39;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="p">})</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">audits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">pipeline</span><span class="p">(</span><span class="nx">found</span><span class="p">.</span><span class="nx">files</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w"> </span><span class="nx">agent</span><span class="p">(</span><span class="sb">`Audit </span><span class="si">${</span><span class="nx">file</span><span class="si">}</span><span class="sb"> for missing authentication checks.`</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">label</span><span class="o">:</span><span class="w"> </span><span class="nx">file</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">)</span>
+
+<span class="k">return</span><span class="w"> </span><span class="nx">audits</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nb">Boolean</span><span class="p">)</span>
+</code></pre></div>
+
+<p>主体是带顶级 <code>await</code> 的纯 JavaScript：<code>agent()</code> 生成一个子代理（schema 可强制结构化输出），<code>pipeline(items, ...stages)</code> 让每个条目独立地依次通过各阶段（阶段间无屏障）。一般无需手写，需要修改时让 Claude 引导完成。</p>
+<h3 id="2153">21.5.3 行为与限制</h3>
+<table>
+<thead>
+<tr>
+<th>约束</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无中途用户输入</td>
+<td>仅代理权限提示可以暂停运行；需要在阶段之间人工签署的任务，把每个阶段作为其自己的工作流运行</td>
+</tr>
+<tr>
+<td>脚本本身无文件系统/shell 访问</td>
+<td>代理负责读取、写入和运行命令，脚本只协调代理</td>
+</tr>
+<tr>
+<td>最多 16 个并发代理（CPU 核心有限的机器上更少）</td>
+<td>限制本地资源使用</td>
+</tr>
+<tr>
+<td>每次运行最多 1,000 个代理总数</td>
+<td>防止失控循环</td>
+</tr>
+</tbody>
+</table>
+<p>暂停后恢复：停止的运行可以恢复——已完成的代理返回缓存结果，其余实时运行（<code>/workflows</code> 中选中按 <code>p</code>，或让 Claude 使用相同脚本重新启动）。恢复仅在<strong>同一 Claude Code 会话</strong>中有效；如果工作流运行时退出 Claude Code，下一个会话将从头启动工作流。</p>
+<p>每次运行的脚本会写入会话目录下 <code>~/.claude/projects/</code> 中，Claude 会收到该路径（可以直接要它提供），可打开查看、对比历史版本或编辑后要求从新版本重启。</p>
+<h3 id="2154">21.5.4 成本控制</h3>
+<ul>
+<li>工作流生成许多代理，单次运行的令牌消耗可能远高于对话式处理同一任务，计入计划使用量和速率限制。</li>
+<li><strong>Large workflow 警告</strong>：当工作流调度超过 25 个代理、或预计令牌总数超过 150 万时，任务面板的进度行显示警告（v2.1.203+）。警告仅建议性，不暂停不限制；设置了大小指南后阈值替换为指南值；ultracode 启用的会话不显示警告。</li>
+<li>模型路由：每个代理默认使用会话模型；脚本可将阶段路由到不同模型；<code>CLAUDE_CODE_SUBAGENT_MODEL</code> 环境变量覆盖两者。大型运行前检查 <code>/model</code>；描述任务时可要求 Claude 为不需要最强模型的阶段使用较小模型。</li>
+<li>提交大任务前先小范围试运行（一个目录而非整个仓库）；<code>/workflows</code> 视图显示每个代理的令牌用量，可随时停止运行而不丢失已完成的工作。</li>
+</ul>
+<p>大小指南（<code>/config</code> 的 Dynamic workflow size 设置，v2.1.202+，以建议形式发送给 Claude，其他规模的提示仍可覆盖）：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>发送给 Claude 的指导</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unrestricted</code></td>
+<td>无指南（默认）</td>
+</tr>
+<tr>
+<td><code>small</code></td>
+<td>目标少于 5 个代理</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td>目标少于 15 个代理</td>
+</tr>
+<tr>
+<td><code>large</code></td>
+<td>目标少于 50 个代理</td>
+</tr>
+</tbody>
+</table>
+<p>更改在下一个提示时生效；运行时代理上限不受设置影响。</p>
+<h3 id="2155">21.5.5 开关</h3>
+<p>为自己关闭：</p>
+<ul>
+<li><code>/config</code> 中切换 "Dynamic workflows" 关闭（在会话中持续）</li>
+<li><code>~/.claude/settings.json</code> 设置 <code>"disableWorkflows": true</code></li>
+<li>环境变量 <code>CLAUDE_CODE_DISABLE_WORKFLOWS=1</code>（启动时读取）</li>
+</ul>
+<p>为整个组织关闭：在托管设置中设置 <code>"disableWorkflows": true</code>，或使用 Claude Code 管理员设置页面的开关。</p>
+<p>禁用后的效果：捆绑工作流命令不可用，<code>ultracode</code> 关键字不再触发运行，<code>ultracode</code> 从 <code>/effort</code> 菜单中移除。</p>
 <h1 id="claude-code-github-actions">Claude Code GitHub Actions</h1>
 <p>待续</p>
 <h1 id="_2">参考</h1>
@@ -4163,6 +5006,7 @@ claude<span class="w">  </span><span class="c1"># 直接启动，自动关联分
 <li><a class="toc-h3" href="#_1">文件位置与层级</a></li>
 <li><a class="toc-h2" href="#62-claudelocalmd">6.2 CLAUDE.local.md</a></li>
 <li><a class="toc-h2" href="#63-claudesettingsjson">6.3 .claude/settings.json</a></li>
+<li><a class="toc-h3" href="#631">6.3.1 环境变量</a></li>
 <li><a class="toc-h2" href="#64-claudesettingslocaljson">6.4 .claude/settings.local.json</a></li>
 <li><a class="toc-h2" href="#65-claudecommands">6.5 .claude/commands/ 自定义斜杠命令</a></li>
 <li><a class="toc-h2" href="#66-clauderules">6.6 .claude/rules/</a></li>
@@ -4174,7 +5018,8 @@ claude<span class="w">  </span><span class="c1"># 直接启动，自动关联分
 <li><a class="toc-h2" href="#73-auto-memory">7.3 Auto Memory</a></li>
 <li><a class="toc-h3" href="#731">7.3.1 触发自动记忆</a></li>
 <li><a class="toc-h3" href="#732-auto-memory">7.3.2 开启 / 关闭 Auto Memory</a></li>
-<li><a class="toc-h2" href="#74-memory">7.4 /memory 命令与快捷键</a></li>
+<li><a class="toc-h2" href="#74-rules">7.4 Rules</a></li>
+<li><a class="toc-h2" href="#75-memory">7.5 /memory 命令与快捷键</a></li>
 <li><a href="#8-skills">8 skills</a></li>
 <li><a class="toc-h2" href="#81">8.1 工作原理</a></li>
 <li><a class="toc-h2" href="#82-skills">8.2 为什么需要 Skills？</a></li>
@@ -4238,13 +5083,12 @@ claude<span class="w">  </span><span class="c1"># 直接启动，自动关联分
 <li><a href="#17-cli">17 CLI 参考手册</a></li>
 <li><a class="toc-h2" href="#171-cli">17.1 核心 CLI 命令</a></li>
 <li><a class="toc-h2" href="#172">17.2 模型控制与环境配置</a></li>
-<li><a class="toc-h2" href="#173">17.3 交互式会话斜杠命令</a></li>
-<li><a class="toc-h2" href="#174">17.4 效率和快捷键</a></li>
-<li><a class="toc-h2" href="#175">17.5 部分参数讲解</a></li>
-<li><a class="toc-h3" href="#1751-agents">17.5.1 --agents</a></li>
-<li><a class="toc-h3" href="#1752-system-prompt">17.5.2 --system-prompt</a></li>
+<li><a class="toc-h2" href="#173">17.3 部分参数讲解</a></li>
+<li><a class="toc-h3" href="#1731-agents">17.3.1 --agents</a></li>
+<li><a class="toc-h3" href="#1732-system-prompt">17.3.2 --system-prompt</a></li>
 <li><a href="#18">18 快捷键</a></li>
 <li><a href="#19">19 /命令</a></li>
+<li><a class="toc-h2" href="#191">19.1 自定义斜杠命令</a></li>
 <li><a href="#20">20 输出样式</a></li>
 <li><a class="toc-h2" href="#201">20.1 切换输出样式</a></li>
 <li><a class="toc-h2" href="#202">20.2 创建自定义输出样式</a></li>
@@ -4259,6 +5103,20 @@ claude<span class="w">  </span><span class="c1"># 直接启动，自动关联分
 <li><a class="toc-h2" href="#213-git-worktree">21.3 Git Worktree</a></li>
 <li><a class="toc-h3" href="#2131-git-worktree">21.3.1 使用 Git Worktree</a></li>
 <li><a class="toc-h3" href="#2132">21.3.2 常用管理命令</a></li>
+<li><a class="toc-h2" href="#214-agent-view">21.4 Agent View</a></li>
+<li><a class="toc-h3" href="#2141">21.4.1 快速开始</a></li>
+<li><a class="toc-h3" href="#2142">21.4.2 读取会话状态</a></li>
+<li><a class="toc-h3" href="#2143">21.4.3 窥视、附加与组织</a></li>
+<li><a class="toc-h3" href="#2144">21.4.4 调度新代理</a></li>
+<li><a class="toc-h3" href="#2145-shell">21.4.5 从 shell 管理会话</a></li>
+<li><a class="toc-h3" href="#2146">21.4.6 后台会话如何被托管</a></li>
+<li><a class="toc-h3" href="#2147">21.4.7 限制与常见故障排除</a></li>
+<li><a class="toc-h2" href="#215">21.5 动态工作流</a></li>
+<li><a class="toc-h3" href="#2151">21.5.1 运行捆绑工作流</a></li>
+<li><a class="toc-h3" href="#2152-claude">21.5.2 让 Claude 编写工作流</a></li>
+<li><a class="toc-h3" href="#2153">21.5.3 行为与限制</a></li>
+<li><a class="toc-h3" href="#2154">21.5.4 成本控制</a></li>
+<li><a class="toc-h3" href="#2155">21.5.5 开关</a></li>
 <li><a href="#claude-code-github-actions">Claude Code GitHub Actions</a></li>
 <li><a href="#_2">参考</a></li>
 </ul>

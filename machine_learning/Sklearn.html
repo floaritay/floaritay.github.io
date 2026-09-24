@@ -482,7 +482,7 @@
             <span class="sep">/</span>
             <span>machine_learning</span>
         </nav>
-<div class="meta-date">最后更新: 2026-06-09</div>
+<div class="meta-date">最后更新: 2026-09-24</div>
         <article class="markdown-body">
 <h1 id="_1">简介</h1>
 <p>Sklearn（全称 scikit-learn）是一个开源的机器学习库<br />
@@ -507,10 +507,10 @@
 <p>Sklearn 提供了大量经典的机器学习算法    </p>
 <ul>
 <li>
-<p><strong>分类算法</strong>：如逻辑回归、支持向量机（SVM）、K近邻（KNN）、随机森林等  </p>
+<p><strong>分类算法</strong>：如逻辑回归、支持向量机（SVM）、K近邻（KNN）、朴素贝叶斯，集成分类：随机森林、Adaboost、GradientBoosting、Bagging、ExtraTrees。  </p>
 </li>
 <li>
-<p><strong>回归算法</strong>：如线性回归、岭回归、Lasso回归等  </p>
+<p><strong>回归算法</strong>：如线性回归、岭回归、Lasso回归、决策树回归、SVM回归、KNN回归。  集成回归：随机森林、Adaboost、GradientBoosting、Bagging、ExtraTrees。</p>
 </li>
 <li>
 <p><strong>聚类算法</strong>：如 K均值、层次聚类、DBSCAN 等  </p>
@@ -1985,6 +1985,1700 @@ joblib 提供了一个简单的 API 来保存和加载对象<br />
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;均方误差 (MSE): </span><span class="si">{</span><span class="n">mse_opt</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;决定系数 (R²): </span><span class="si">{</span><span class="n">r2_opt</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 </code></pre></div>
+
+<h1 id="_31">===</h1>
+<h1 id="1">1 主要用法</h1>
+<p><strong>建模流程</strong></p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>代表含义</th>
+<th>符号</th>
+<th>代表含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X_train</td>
+<td>训练数据</td>
+<td>y_train</td>
+<td>训练集标签</td>
+</tr>
+<tr>
+<td>X_test</td>
+<td>测试数据</td>
+<td>y_test</td>
+<td>测试集标签</td>
+</tr>
+<tr>
+<td>X</td>
+<td>完整数据</td>
+<td>y</td>
+<td>数据标签</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>y_pred</td>
+<td>预测标签</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>
+<p><strong>导入工具包</strong>
+    <code>py
+    from sklearn import datasets, preprocessing  
+    #导入数据集，数据预处理库  
+    from sklearn.model_selection import train_test_split    
+    #从模型选择库导入数据切分包  
+    from sklearn.linear_model import LinearRegression    
+    #从线性模型库导入线性回归包  
+    from sklearn.metrics import r2_score  
+    #从评价指标库导入R2评价指标</code></p>
+</li>
+<li>
+<p><strong>导入数据集</strong>
+    ```py
+    #导入内置的鸢尾花数据
+    from sklearn.datasets import load_iris</p>
+<div class="highlight"><pre><span></span><code><span class="n">iris</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">load_iris</span><span class="p">()</span>
+<span class="c1">#定义数据、标签</span>
+<span class="n">X</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iris</span><span class="o">.</span><span class="n">data</span>
+<span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iris</span><span class="o">.</span><span class="n">target</span>
+<span class="err">```</span>
+</code></pre></div>
+
+</li>
+</ol>
+<p><strong>自带数据集</strong></p>
+<table>
+<thead>
+<tr>
+<th>数据集名称</th>
+<th>描述</th>
+<th>类型</th>
+<th>维度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>load_boston</td>
+<td>Boston房屋价格</td>
+<td>回归</td>
+<td>506*13</td>
+</tr>
+<tr>
+<td>fetch_california_housing</td>
+<td>加州住房</td>
+<td>回归</td>
+<td>20640*9</td>
+</tr>
+<tr>
+<td>load_diabetes</td>
+<td>糖尿病</td>
+<td>回归</td>
+<td>442*10</td>
+</tr>
+<tr>
+<td>load_digits</td>
+<td>手写字</td>
+<td>分类</td>
+<td>1797*64</td>
+</tr>
+<tr>
+<td>load_breast_cancer</td>
+<td>乳腺癌</td>
+<td>分类、聚类</td>
+<td>(357+212)*30</td>
+</tr>
+<tr>
+<td>load_iris</td>
+<td>鸢尾花</td>
+<td>分类、聚类</td>
+<td>(50*3)*4</td>
+</tr>
+<tr>
+<td>load_wine</td>
+<td>葡萄酒</td>
+<td>分类</td>
+<td>(59+71+48)*13</td>
+</tr>
+<tr>
+<td>load_linnerud</td>
+<td>体能训练</td>
+<td>多分类</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>
+<p>数据划分</p>
+<div class="highlight"><pre><span></span><code><span class="n">机器学习的数据</span><span class="err">，</span><span class="n">可以划分为训练集</span><span class="err">、</span><span class="n">验证集和测试集</span><span class="err">，</span><span class="n">也可以划分为训练集和测试集</span><span class="err">。</span>
+
+<span class="err">```</span><span class="n">py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">random_state</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span><span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span><span class="n">test_size</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="c1">#将完整数据集的70%作为训练集，30%作为测试集，</span>
+<span class="c1">#并使得测试集和训练集中各类别数据的比例与原始数据集比例一致(stratify分层策略)，另外可通过设置shuffle=True 提前打乱数据。</span>
+<span class="err">```</span>
+</code></pre></div>
+
+</li>
+<li>
+<p>数据变换
+    ```py
+    #使⽤Scikit-learn进⾏数据标准化
+    from sklearn.preprocessing import StandardScaler</p>
+<div class="highlight"><pre><span></span><code><span class="gh">#</span>构建转换器实例
+scaler = StandardScaler( )
+
+<span class="gh">#</span>拟合及转换
+scaler.fit_transform(X_train)
+```
+</code></pre></div>
+
+<p>klearn.preprocessing模块包含了数据变换的主要操作，数据变换的方法如下：</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>预处理操作</th>
+<th>库名称</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标准化</td>
+<td>StandardScaler</td>
+</tr>
+<tr>
+<td>最小最大标准化</td>
+<td>MinMaxScaler</td>
+</tr>
+<tr>
+<td>One-Hot编码</td>
+<td>OneHotEncoder</td>
+</tr>
+<tr>
+<td>归一化</td>
+<td>Normalizer</td>
+</tr>
+<tr>
+<td>二值化(单个特征转换)</td>
+<td>Binarizer</td>
+</tr>
+<tr>
+<td>标签编码</td>
+<td>LabelEncoder</td>
+</tr>
+<tr>
+<td>缺失值填补</td>
+<td>Imputer</td>
+</tr>
+<tr>
+<td>多项式特征生成</td>
+<td>PolynomialFeatures</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>
+<p>特征选择
+    <code>py
+    #导入特征选择库
+    from sklearn import feature_selection as fs
+    #保留得分排名前k的特征(top k方式)
+    fs.SelectKBest(score_func, k)
+    #交叉验证特征选择
+    fs.RFECV(estimator, scoring=“r2”)
+    # 封装式(Wrapper)，结合交叉验证的递归特征消除法，自动选择最优特征个数：
+    fs.SelectFromModel(estimator)</code></p>
+</li>
+<li>
+<p>监督学习算法-回归
+    <code>py
+    #从线性模型库导入线性回归模型
+    from sklearn.linear_model import LinearRegression
+    # 构建模型实例
+    lr = LinearRegression(normalize=True)
+    # 训练模型
+    lr.fit(X_train, y_train)
+    # 作出预测
+    y_pred = lr.predict(X_test)</code>
+常见的回归模型</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>回归模型名称</th>
+<th>库名称</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性回归</td>
+<td>LinearRegression</td>
+</tr>
+<tr>
+<td>岭回归</td>
+<td>Ridge</td>
+</tr>
+<tr>
+<td>LASSO回归</td>
+<td>LASSO</td>
+</tr>
+<tr>
+<td>ElasticNet回归</td>
+<td>ElasticNet</td>
+</tr>
+<tr>
+<td>决策树回归</td>
+<td>tree.DecisionTreeRegressor</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>监督学习算法-分类
+    <code>py
+    #从树模型库导入决策树
+    from sklearn.tree import DecisionTreeClassifier
+    #定义模型
+    clf = DecisionTreeClassifier(max_depth=5)
+    #训练模型
+    clf.fit(X_train, y_train)
+    #使用决策树分类算法解决二分类问题，得到的是类别
+    y_pred = clf.predict(X_test)
+    #y_prob 为每个样本预测为“0”和“1”类的概率
+    y_prob = clf.predict_proba(X_test)</code>
+常见的分类模型</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>模型名称</th>
+<th>库名称</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逻辑回归</td>
+<td>linear model.LogisticRearession</td>
+</tr>
+<tr>
+<td>支持向量机</td>
+<td>svm.SVC</td>
+</tr>
+<tr>
+<td>朴素贝叶斯</td>
+<td>naïve_bayes.GaussianNB</td>
+</tr>
+<tr>
+<td>KNN</td>
+<td>neighbors.NearestNeighbors</td>
+</tr>
+<tr>
+<td>随机森林</td>
+<td>ensemble.RandomForestClassifier</td>
+</tr>
+<tr>
+<td>GBDT</td>
+<td>ensemble.GradientBoostingClassifier</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>无监督学习算法-聚类算法
+    <code>py
+    #从聚类模型库导入kmeans  
+    from sklearn.cluster import KMeans  
+    #构建聚类实例  
+    kmeans = KMeans(n_clusters=3, random_state=0)  
+    #拟合  
+    kmeans.fit(X_train)  
+    #预测  
+    kmeans.predict(X_test)</code>
+常见的聚类模型</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>模型名称</th>
+<th>库名称</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-means</td>
+<td>KMeans</td>
+</tr>
+<tr>
+<td>DBSCAN</td>
+<td>DBSCAN</td>
+</tr>
+<tr>
+<td>层次聚类</td>
+<td>AgglomerativeClustering</td>
+</tr>
+<tr>
+<td>谱聚类</td>
+<td>SpectralClustering</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>
+<p>降维算法<br />
+    Scikit-learn中降维算法都被包括在模块decomposition中，sklearn.decomposition模块本质是一个矩阵分解模块。最常见的降维方法是PCA(主成分分析)。
+    <code>py
+    #导入PCA库
+    from sklearn.decomposition import PCA
+    #设置主成分数量为3，n_components代表主成分数量
+    pca = PCA(n_components=3)
+    #训练模型
+    pca.fit(X)
+    #投影后各个特征维度的方差比例(这里是三个主成分)
+    print(pca.explained_variance_ratio_)
+    #投影后的特征维度的方差
+    print(pca.explained_variance_)</code></p>
+</li>
+<li>
+<p>评价指标
+    <code>py
+    #从评价指标库导入准确率
+    from sklearn.metrics import accuracy_score
+    #计算样本的准确率
+    accuracy_score(y_test, y_pred)
+    #对于测试集而言，大部分函数都必须包含真实值y_test和预测值y_pred</code></p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>评价指标</th>
+<th>库名称</th>
+<th>使用范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正确率</td>
+<td>accuracy_score</td>
+<td>分类</td>
+</tr>
+<tr>
+<td>精确率</td>
+<td>precision_score</td>
+<td>分类</td>
+</tr>
+<tr>
+<td>F1 值</td>
+<td>f1_score</td>
+<td>分类</td>
+</tr>
+<tr>
+<td>对数损失</td>
+<td>log_loss</td>
+<td>分类</td>
+</tr>
+<tr>
+<td>混淆矩阵</td>
+<td>confusion_matrix</td>
+<td>分类</td>
+</tr>
+<tr>
+<td>含多种评价的分类报告</td>
+<td>classification_report</td>
+<td>分类</td>
+</tr>
+<tr>
+<td>均方误差MSE</td>
+<td>mean_squared_error</td>
+<td>回归</td>
+</tr>
+<tr>
+<td>平均绝对误差MAE</td>
+<td>mean_absolute_error</td>
+<td>回归</td>
+</tr>
+<tr>
+<td>决定系数R2</td>
+<td>r2_score</td>
+<td>回归</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>
+<p>交叉验证
+    <code>py
+    #从模型选择库导入交叉验证分数  
+    from sklearn.model_selection import cross_val_score    
+    clf = DecisionTreeClassifier(max_depth=5)  
+    #使用5折交叉验证对决策树模型进行评估，使用的评分函数为F1值  
+    scores = cross_val_score(clf, X_train, y_train,cv=5, scoring='f1_weighted')</code></p>
+</li>
+<li>
+<p>超参数调优<br />
+目前主要有 3种最流行的超参数调整技术：网格搜索、随机搜索和贝叶斯搜索
+    ```py
+    #从模型选择库导入网格搜索
+    from sklearn.model_selection import GridSearchCV
+    from sklearn import svm</p>
+<div class="highlight"><pre><span></span><code><span class="n">svc</span> <span class="o">=</span> <span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">()</span>
+<span class="c1">#把超参数集合作为字典</span>
+<span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;kernel&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;linear&#39;</span><span class="p">,</span> <span class="s1">&#39;rbf&#39;</span><span class="p">],</span> <span class="s1">&#39;C&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">]}</span>
+<span class="c1">#进行网格搜索，使用了支持向量机分类器，并进行五折交叉验证</span>
+<span class="n">grid_search</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">svc</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="c1">#模型训练</span>
+<span class="n">grid_search</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="c1">#获取模型最优超参数组合</span>
+<span class="n">grid_search</span><span class="o">.</span><span class="n">best_params_</span>
+
+<span class="c1">#从模型选择库导入随机搜索</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomizedSearchCV</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">randint</span>
+
+<span class="n">svc</span> <span class="o">=</span> <span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">()</span>
+<span class="c1">#把超参数组合作为字典</span>
+<span class="n">param_dist</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;kernel&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;linear&#39;</span><span class="p">,</span> <span class="s1">&#39;rbf&#39;</span><span class="p">],</span> <span class="s1">&#39;C&#39;</span><span class="p">:</span> <span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)}</span>
+<span class="c1">#进行随机搜索</span>
+<span class="n">random_search</span> <span class="o">=</span> <span class="n">RandomizedSearchCV</span><span class="p">(</span><span class="n">svc</span><span class="p">,</span> <span class="n">param_dist</span><span class="p">,</span> <span class="n">n_iter</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="c1">#模型训练</span>
+<span class="n">random_search</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="c1">#获取最优超参数组合</span>
+<span class="n">random_search</span><span class="o">.</span><span class="n">best_params_</span>
+<span class="err">```</span>
+</code></pre></div>
+
+</li>
+</ol>
+<h1 id="2">2 数据预处理（清理，特征工程，可视化）</h1>
+<h1 id="3">3 数据集划分与基本信息</h1>
+<h3 id="sklearnmodel_selectiontrain_test_split">sklearn.model_selection.train_test_split</h3>
+<p>sklearn.model_selection.train_test_split(*arrays, test_size=None, train_size=None, random_state=None, shuffle=True, stratify=None)<br />
+参数说明：  </p>
+<p>arrays：可以是列表、numpy数组、scipy稀疏矩阵或pandas的数据框<br />
+test_size：可以为浮点、整数或None，默认为None  </p>
+<ul>
+<li>若为浮点时，表示测试集占总样本的百分比  </li>
+<li>若为整数时，表示测试样本样本数  </li>
+<li>
+<p>若为None时，test size自动设置成0.25<br />
+random_state：可以为整数、RandomState实例或None，默认为None  </p>
+</li>
+<li>
+<p>若为None时，每次生成的数据都是随机，可能不一样  </p>
+</li>
+<li>
+<p>若为整数时，每次生成的数据都相同<br />
+stratify：可以为类似数组或None  </p>
+</li>
+<li>
+<p>若为None时，划分出来的测试集或训练集中，其类标签的比例也是随机的  </p>
+</li>
+<li>若不为None时，划分出来的测试集或训练集中，其类标签的比例同输入的数组中类标签的比例相同，可以用于处理不均衡的数据集  </li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例：使用 Python 的 scikit-learn 库进行随机划分</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="c1"># 假设 X 是特征数据，y 是标签数据</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集样本数：</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;测试集样本数：</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 分层抽样划分:如果数据集的类别分布不均衡（例如，90%是A类，10%是B类），简单的随机划分可能导致训练集和测试集中各类别的比例差异很大，影响评估的公平性。</span>
+<span class="c1"># 示例：在分类问题中使用分层抽样</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="c1"># 假设 y 是分类标签</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="c1"># 按照标签 y 的类别分布来进行分层抽样。</span>
+
+<span class="c1"># 检查划分后的类别比例</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;原始数据类别分布：&quot;</span><span class="p">,</span> <span class="n">Counter</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;训练集类别分布：&quot;</span><span class="p">,</span> <span class="n">Counter</span><span class="p">(</span><span class="n">y_train</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;测试集类别分布：&quot;</span><span class="p">,</span> <span class="n">Counter</span><span class="p">(</span><span class="n">y_test</span><span class="p">))</span>
+
+<span class="c1"># 时间序列数据划分:用前 80% 时间的数据作为训练集，后 20% 的数据作为测试集。</span>
+<span class="n">split_index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">)</span> <span class="c1"># 计算80%位置的索引</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span> <span class="o">=</span> <span class="n">X</span><span class="p">[:</span><span class="n">split_index</span><span class="p">],</span> <span class="n">X</span><span class="p">[</span><span class="n">split_index</span><span class="p">:]</span>
+<span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">y</span><span class="p">[:</span><span class="n">split_index</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">split_index</span><span class="p">:]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集时间范围：前 </span><span class="si">{</span><span class="n">split_index</span><span class="si">}</span><span class="s2"> 个样本&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;测试集时间范围：后 </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">split_index</span><span class="si">}</span><span class="s2"> 个样本&quot;</span><span class="p">)</span>
+
+<span class="c1"># 三数据集划分：训练集、验证集、测试集</span>
+<span class="c1"># 示例：先划分出训练+验证集 与 测试集，再从训练+验证集中划分出验证集</span>
+<span class="n">X_temp</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_temp</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="c1"># 先分出15%作为最终测试集</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_val</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_val</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X_temp</span><span class="p">,</span> <span class="n">y_temp</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.176</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span> <span class="c1"># 从剩下的85%中分出约15%作为验证集</span>
+
+<span class="c1"># 计算比例： 0.85 * 0.176 ≈ 0.15， 最终比例约为 70:15:15</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集：</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="si">}</span><span class="s2">， 验证集：</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_val</span><span class="p">)</span><span class="si">}</span><span class="s2">， 测试集：</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="k">K折交叉验证</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 示例：使用5折交叉验证评估模型</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">()</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span> <span class="c1"># cv=5 表示5折交叉验证</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;各折得分：</span><span class="si">{</span><span class="n">scores</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;平均得分：</span><span class="si">{</span><span class="n">scores</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> (+/- </span><span class="si">{</span><span class="n">scores</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">*</span><span class="mi">2</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span> <span class="c1"># 输出平均分和标准差</span>
+</code></pre></div>
+
+<h1 id="4-f1">4 错误率与精度&amp;查准率、查全率与F1</h1>
+<div class="highlight"><pre><span></span><code><span class="c1"># 真实标签/目标标签</span>
+<span class="n">y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># 预测标签   </span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  
+<span class="n">TP</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">==</span><span class="n">y_true</span><span class="p">))</span>
+<span class="n">FP</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">!=</span><span class="n">y_true</span><span class="p">))</span>
+<span class="n">FN</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">!=</span><span class="n">y_true</span><span class="p">))</span>
+<span class="n">TN</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">==</span><span class="n">y_true</span><span class="p">))</span>
+<span class="c1"># 精度/准确率(accuracy)  </span>
+<span class="n">accuracy</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">y_true</span><span class="o">==</span><span class="n">y_pred</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span>
+<span class="c1"># 查准率(precision)  </span>
+<span class="n">precision</span> <span class="o">=</span> <span class="n">TP</span> <span class="o">/</span> <span class="p">(</span><span class="n">TP</span> <span class="o">+</span> <span class="n">FP</span><span class="p">)</span>
+<span class="c1"># 查全率/召回率(recall)  </span>
+<span class="n">recall</span> <span class="o">=</span> <span class="n">TP</span> <span class="o">/</span> <span class="p">(</span><span class="n">TP</span> <span class="o">+</span> <span class="n">FN</span><span class="p">)</span>
+<span class="c1"># F1  </span>
+<span class="n">f1_score</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">precision</span> <span class="o">*</span> <span class="n">recall</span> <span class="o">/</span> <span class="p">(</span><span class="n">precision</span> <span class="o">+</span> <span class="n">recall</span><span class="p">)</span>
+
+<span class="c1"># 也可使用sklearn库计算精度、查准率、查全率与F1:</span>
+<span class="c1"># 精度/准确率(accuracy)  </span>
+<span class="n">sklearn</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sample_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="c1"># 查准率(precision)  </span>
+<span class="n">sklearn</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">precision_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pos_label</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s1">&#39;binary&#39;</span><span class="p">,</span> <span class="n">sample_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="s1">&#39;warn&#39;</span><span class="p">)</span>
+<span class="c1"># 查全率/召回率(recall)  </span>
+<span class="n">sklearn</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">recall_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pos_label</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s1">&#39;binary&#39;</span><span class="p">,</span> <span class="n">sample_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="s1">&#39;warn&#39;</span><span class="p">)</span>
+<span class="c1"># F1  </span>
+<span class="n">sklearn</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">f1_score</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pos_label</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s1">&#39;binary&#39;</span><span class="p">,</span> <span class="n">sample_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">zero_division</span><span class="o">=</span><span class="s1">&#39;warn&#39;</span><span class="p">)</span>
+<span class="c1"># 参数含义请参考：https://scikit-learn.org</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">task</span><span class="p">(</span><span class="n">y_true</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">):</span>
+
+<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">    二分类任务,正标签为1,负标签为0</span>
+<span class="sd">    y_true: 数组1*n, 真实标签</span>
+<span class="sd">    y_pred: 数组1*n, 预测标签</span>
+<span class="sd">    &#39;&#39;&#39;</span>
+
+    <span class="n">TP</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">==</span><span class="n">y_true</span><span class="p">))</span>
+    <span class="n">FP</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">1</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">!=</span><span class="n">y_true</span><span class="p">))</span>
+    <span class="n">FN</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">!=</span><span class="n">y_true</span><span class="p">))</span>
+    <span class="n">TN</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((</span><span class="n">y_pred</span><span class="o">==</span><span class="mi">0</span><span class="p">)</span><span class="o">==</span><span class="p">(</span><span class="n">y_pred</span><span class="o">==</span><span class="n">y_true</span><span class="p">))</span>
+
+    <span class="n">precision</span> <span class="o">=</span> <span class="n">TP</span> <span class="o">/</span> <span class="p">(</span><span class="n">TP</span> <span class="o">+</span> <span class="n">FP</span><span class="p">)</span>
+
+<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">    任务描述：根据公式实现查全率(recall)和F1</span>
+<span class="sd">    &#39;&#39;&#39;</span>
+    <span class="c1">########## Begin ##########</span>
+    <span class="n">recall</span> <span class="o">=</span> <span class="n">TP</span> <span class="o">/</span> <span class="p">(</span><span class="n">TP</span> <span class="o">+</span> <span class="n">FN</span><span class="p">)</span>
+    <span class="n">f1_score</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">precision</span> <span class="o">*</span> <span class="n">recall</span> <span class="o">/</span> <span class="p">(</span><span class="n">precision</span> <span class="o">+</span> <span class="n">recall</span><span class="p">)</span>
+
+    <span class="c1">########## End ##########</span>
+
+    <span class="k">return</span> <span class="n">precision</span><span class="p">,</span> <span class="n">recall</span><span class="p">,</span> <span class="n">f1_score</span>
+</code></pre></div>
+
+<h1 id="5-mse">5 MSE</h1>
+<p>均方误差 - 适用于回归问题（预测连续值，如房价、温度）</p>
+<p>均方误差计算的是所有样本的预测值与真实值之差的平方的平均值</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 假设我们有 5 个样本的真实值和预测值</span>
+<span class="n">y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>      <span class="c1"># 真实值</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>     <span class="c1"># 预测值</span>
+
+<span class="c1"># 手动计算 MSE</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span>
+<span class="n">squared_errors</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_true</span> <span class="o">-</span> <span class="n">y_pred</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>    <span class="c1"># 计算每个样本的平方误差</span>
+<span class="n">mse_manual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">squared_errors</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>    <span class="c1"># 求和并取平均</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;手动计算的 MSE: </span><span class="si">{</span><span class="n">mse_manual</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 使用 sklearn 库函数验证</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_squared_error</span>
+<span class="n">mse_sklearn</span> <span class="o">=</span> <span class="n">mean_squared_error</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Sklearn 计算的 MSE: </span><span class="si">{</span><span class="n">mse_sklearn</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h1 id="6">6 过拟合、欠拟合、偏差与方差</h1>
+<h1 id="_32">线性回归</h1>
+<h2 id="linearregression">LinearRegression()</h2>
+<p>LinearRegression的构造函数中有两个常用的参数可以设置：<br />
+fit_intercept：是否有截据，如果没有则直线过原点，默认为Ture。<br />
+normalize：    是否将数据归一化,默认为False。  </p>
+<p>LinearRegression类中的fit函数用于训练模型，fit函数有两个向量输入：<br />
+X：大小为<code>样本数量*特征数量</code>的ndarray，存放训练样本<br />
+Y：值为整型，大小为<code>样本数量</code>的ndarray，存放训练样本的标签值(目标)  </p>
+<p>LinearRegression类中的predict函数用于预测，返回预测值，predict函数有一个向量输入：<br />
+X：大小为<code>样本数量*特征数量</code>的ndarray，存放预测样本  </p>
+<p>LinearRegression的使用代码如下：<br />
+lr = LinearRegression()<br />
+lr.fit(X_train, Y_train)<br />
+predict = lr.predict(X_test)  </p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="c1"># 获取已经划分好的训练数据和标签</span>
+<span class="n">train_data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">&#39;./step3/train_data.csv&#39;</span><span class="p">)</span>
+<span class="n">train_label</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">&#39;./step3/train_label.csv&#39;</span><span class="p">)[</span><span class="s1">&#39;target&#39;</span><span class="p">]</span>
+
+<span class="c1"># 获取已经划分好的测试数据</span>
+<span class="n">test_data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">&#39;./step3/test_data.csv&#39;</span><span class="p">)</span>
+
+<span class="c1"># 初始化线性回归模型</span>
+<span class="n">lr</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">(</span><span class="n">fit_intercept</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  
+
+<span class="c1"># 训练模型</span>
+<span class="n">lr</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_data</span><span class="p">,</span> <span class="n">train_label</span><span class="p">)</span>
+
+<span class="c1"># 对测试集进行预测</span>
+<span class="n">predict</span> <span class="o">=</span> <span class="n">lr</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_data</span><span class="p">)</span>
+
+<span class="c1"># 将预测结果保存到 CSV 文件中</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">predict</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;result&#39;</span><span class="p">])</span>
+<span class="n">result</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">&#39;./step3/result.csv&#39;</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># pd.DataFrame() 是Pandas库中用于创建DataFrame对象的函数。DataFrame是Pandas中的一种数据结构，它以表格形式存储数据，类似于Excel中的工作表或SQL数据库中的表。</span>
+<span class="c1"># columns=[&#39;result&#39;] 是一个参数，用于指定DataFrame中列的名称</span>
+<span class="c1"># to_csv() 是DataFrame对象的一个方法，用于将DataFrame的内容保存到一个CSV文件中</span>
+<span class="c1"># index=False 是一个参数，用于指定是否将DataFrame的索引（行标签）保存到CSV文件中。index=False，意味着不保存</span>
+</code></pre></div>
+
+<h1 id="_33">逻辑回归</h1>
+<p>逻辑回归是通过回归的思想来解决二分类问题的算法。</p>
+<p>sigmoid函数的公式为：
+σ(t)=1/(1+e^−t)</p>
+<p>numpy.exp()函数可以实现 e 的幂运算</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sigmoid</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">    完成sigmoid函数计算</span>
+<span class="sd">    t: 负无穷到正无穷的实数</span>
+<span class="sd">    return: 转换后的概率值</span>
+<span class="sd">    可以考虑使用np.exp()函数</span>
+<span class="sd">    &#39;&#39;&#39;</span>
+    <span class="c1">#********** Begin **********#</span>
+    <span class="n">t</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">t</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">t</span>
+    <span class="c1">#********** End **********#</span>
+</code></pre></div>
+
+<h2 id="logisticregression">LogisticRegression()</h2>
+<p>LogisticRegression可以实现多分类。LogisticRegression的构造函数中有三个常用的参数可以设置：<br />
+solver：{'newton-cg' ,  'lbfgs',  'liblinear',  'sag',  'saga'}， 分别为几种优化算法。默认为liblinear；<br />
+C：正则化系数的倒数，默认为 1.0 ，越小代表正则化越强；<br />
+max_iter：最大训练轮数，默认为 100 。  </p>
+<p>和sklearn中其他分类器一样，LogisticRegression类中的fit函数用于训练模型，fit函数有两个向量输入：<br />
+X：大小为 <code>样本数量*特征数量</code> 的ndarray，存放训练样本；<br />
+Y：值为整型，大小为 <code>样本数量</code> 的ndarray，存放训练样本的分类标签。  </p>
+<p>LogisticRegression类中的predict函数用于预测，返回预测标签，predict函数有一个向量输入：<br />
+X：大小为<code>样本数量*特征数量</code>的ndarray，存放预测样本。  </p>
+<p>LogisticRegression的使用代码如下：<br />
+logreg = LogisticRegression(solver='lbfgs',max_iter =10,C=10)<br />
+logreg.fit(X_train, Y_train)<br />
+result = logreg.predict(X_test)  </p>
+<h2 id="_34">参数选择</h2>
+<p>Solver 选择：
+liblinear：适用于小数据集，特别是当特征是稀疏的（即大部分特征值为零）时。它也支持 L1 正则化。
+lbfgs、newton-cg 和 sag：这些求解器适用于大数据集，并且支持 L2 正则化。
+lbfgs 是一个优秀的通用求解器，特别是对于 L2 惩罚和小数据集。
+newton-cg 是基于牛顿法的求解器，适用于大数据集，但可能需要更多的内存。
+sag 和 saga 是基于随机平均梯度的求解器，适用于大数据集和在线学习场景。</p>
+<p>C 参数调整：
+C 是正则化强度的倒数。较小的 C 值指定了更强的正则化。
+如果模型过拟合（即在训练数据上表现良好，但在测试数据上表现不佳），尝试减小 C 值以增加正则化强度。
+如果模型欠拟合（即在训练数据和测试数据上表现都不佳），尝试增加 C 值以减少正则化强度。
+可以通过交叉验证来找到最佳的 C 值。</p>
+<p>max_iter 参数调整：
+max_iter 是求解器的最大迭代次数。
+如果模型在达到最大迭代次数之前还没有收敛，可以尝试增加 max_iter 的值。
+一般来说，对于大数据集和复杂的模型，可能需要更多的迭代次数来确保收敛。
+但是，增加迭代次数会增加计算成本和时间。</p>
+<h2 id="_35">手写图像识别</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">digit_predict</span><span class="p">(</span><span class="n">train_image</span><span class="p">,</span> <span class="n">train_label</span><span class="p">,</span> <span class="n">test_image</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">    实现功能：训练模型并输出预测结果</span>
+<span class="sd">    :param train_sample: 包含多条训练样本的样本集,类型为ndarray,shape为[-1, 8, 8]</span>
+<span class="sd">    :param train_label: 包含多条训练样本标签的标签集,类型为ndarray</span>
+<span class="sd">    :param test_sample: 包含多条测试样本的测试集,类型为ndarry</span>
+<span class="sd">    :return: test_sample对应的预测标签</span>
+<span class="sd">    &#39;&#39;&#39;</span>
+
+    <span class="c1">#************* Begin ************#</span>
+    <span class="c1">#LogisticRegression 需要二维特征矩阵作为输入</span>
+    <span class="n">train_image_reshaped</span> <span class="o">=</span> <span class="n">train_image</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
+    <span class="n">test_image_reshaped</span> <span class="o">=</span> <span class="n">test_image</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
+    <span class="c1"># 将训练集和测试集的图像数据从三维展平为二维</span>
+    <span class="c1"># 形状从 [-1, 8, 8] 变为 [-1, 64]</span>
+    <span class="n">logreg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">solver</span><span class="o">=</span><span class="s1">&#39;lbfgs&#39;</span><span class="p">,</span><span class="n">max_iter</span> <span class="o">=</span><span class="mi">200</span><span class="p">,</span><span class="n">C</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">logreg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_image_reshaped</span><span class="p">,</span> <span class="n">train_label</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">logreg</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_image_reshaped</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+    <span class="c1">#************* End **************#</span>
+</code></pre></div>
+
+<h1 id="_36">决策树</h1>
+<h2 id="decisiontreeclassifier">DecisionTreeClassifier()</h2>
+<p>有两个常用的参数可以设置：<br />
+criterion:划分节点时用到的指标。有gini（基尼系数）,entropy(信息增益)。若不设置，默认为gini<br />
+max_depth:决策树的最大深度，如果发现模型已经出现过拟合，可以尝试将该参数调小。若不设置，默认为None  </p>
+<p>事件越确定基尼系数越低，越模棱两可基尼系数就越高。所以基尼系数与信息熵类似，不确定性越高，基尼系数越高    </p>
+<p>DecisionTreeClassifier类中的fit函数用于训练模型，fit函数有两个向量输入：<br />
+X：大小为<code>样本数量*特征数量</code>的ndarray，存放训练样本<br />
+Y：值为整型，大小为<code>样本数量</code>的ndarray，存放训练样本的分类标签  </p>
+<p>DecisionTreeClassifier类中的predict函数用于预测，返回预测标签，predict函数有一个向量输入：<br />
+X：大小为<code>样本数量*特征数量</code>的ndarray，存放预测样本  </p>
+<p>DecisionTreeClassifier的使用代码如下：<br />
+clf = tree.DecisionTreeClassifier()<br />
+clf.fit(X_train, Y_train)<br />
+result = clf.predict(X_test)   </p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">datasets</span>
+
+<span class="c1">#加载鸢尾花数据集</span>
+<span class="n">iris</span> <span class="o">=</span> <span class="n">datasets</span><span class="o">.</span><span class="n">load_iris</span><span class="p">()</span>
+<span class="c1">#X表示特征,y表示标签</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">iris</span><span class="o">.</span><span class="n">data</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">iris</span><span class="o">.</span><span class="n">target</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">iris_predict</span><span class="p">(</span><span class="n">train_sample</span><span class="p">,</span> <span class="n">train_label</span><span class="p">,</span> <span class="n">test_sample</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">    实现功能:1.训练模型 2.预测</span>
+<span class="sd">    :param train_sample: 包含多条训练样本的样本集,类型为ndarray</span>
+<span class="sd">    :param train_label: 包含多条训练样本标签的标签集,类型为ndarray</span>
+<span class="sd">    :param test_sample: 包含多条测试样本的测试集,类型为ndarry</span>
+<span class="sd">    :return: test_sample对应的预测标签</span>
+<span class="sd">    &#39;&#39;&#39;</span>
+
+    <span class="c1"># ************* Begin ************#</span>
+    <span class="n">clf</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">criterion</span><span class="o">=</span><span class="s1">&#39;entropy&#39;</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_sample</span><span class="p">,</span> <span class="n">train_label</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_sample</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+    <span class="c1"># ************* End **************#</span>
+</code></pre></div>
+
+<h2 id="_37">计算原理</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">datasets</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+
+<span class="c1"># 划分函数</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="n">value</span><span class="p">):</span>
+    <span class="c1"># x: 数据集的特征矩阵</span>
+    <span class="c1"># y: 数据集的标签向量</span>
+    <span class="c1"># d: 划分属性的索引，表示根据哪个特征进行划分。</span>
+    <span class="c1"># 注意这里的索引是从0开始的，x[:,d]表示取所有样本的第d+1个特征</span>
+    <span class="n">index_a</span><span class="o">=</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span><span class="n">d</span><span class="p">]</span><span class="o">&lt;=</span><span class="n">value</span><span class="p">)</span>
+    <span class="c1"># 生成一个布尔向量，其中每个元素对应于x中的一行（一个样本），如果第d+1个特征的值小于等于value，则对应位置为True，否则为False</span>
+    <span class="n">index_b</span><span class="o">=</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span><span class="n">d</span><span class="p">]</span><span class="o">&gt;</span><span class="n">value</span><span class="p">)</span>
+    <span class="c1"># 生成另一个布尔向量，与index_a相反，如果第d+1个特征的值大于value，则对应位置为True，否则为False</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">[</span><span class="n">index_a</span><span class="p">],</span><span class="n">x</span><span class="p">[</span><span class="n">index_b</span><span class="p">],</span><span class="n">y</span><span class="p">[</span><span class="n">index_a</span><span class="p">],</span><span class="n">y</span><span class="p">[</span><span class="n">index_b</span><span class="p">]</span>
+    <span class="c1"># x[index_a]:根据index_a布尔向量，从x中选取满足条件(第d+1个特征的值小于等于value)的样本</span>
+    <span class="c1"># x[index_b]:根据index_b布尔向量，从x中选取不满足条件（第d+1个特征的值大于value）的样本</span>
+    <span class="c1"># y[index_a]:根据index_a布尔向量，从y中选取与子集A对应的标签</span>
+    <span class="c1"># y[index_b]:根据index_b布尔向量，从y中选取与子集B对应的标签</span>
+
+
+
+<span class="c1"># 信息熵的计算</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">entropy</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
+    <span class="c1"># 确保输入是numpy数组</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="c1"># 计算每个类别的频率</span>
+    <span class="n">unique_y</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="c1">#unique_y 包含了 y 数组中的唯一值（即类别标签），而 counts 数组则包含了与 unique_y 中每个标签相对应的计数，即该标签在 y 数组中出现的次数。</span>
+    <span class="n">pro</span> <span class="o">=</span> <span class="n">counts</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="c1"># 计算信息熵</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="n">pro</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">pro</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">res</span>
+
+
+
+<span class="c1"># 计算最优划分属性和值的函数</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">try_spit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">):</span>
+    <span class="c1"># x:一个NumPy数组</span>
+    <span class="c1"># y:：一个一维数组，包含与 x 中每个样本对应的标签或目标值</span>
+    <span class="n">best_entropy</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="s2">&quot;inf&quot;</span><span class="p">)</span>
+    <span class="c1"># 初始化 best_entropy 为正无穷大，表示开始时还没有找到任何分割点</span>
+    <span class="n">best_d</span><span class="p">,</span><span class="n">best_v</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span>
+    <span class="c1"># 初始化 best_d 和 best_v 为 -1，表示还没有确定最佳分割特征和分割值</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">sorted_index</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span><span class="n">d</span><span class="p">])</span>
+        <span class="c1"># 对该特征列的值进行排序，并获取排序后的索引</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="n">sorted_index</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="n">d</span><span class="p">]</span> <span class="o">!=</span> <span class="n">x</span><span class="p">[</span><span class="n">sorted_index</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">d</span><span class="p">]:</span>
+                <span class="n">v</span><span class="o">=</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">sorted_index</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="n">d</span><span class="p">]</span><span class="o">+</span><span class="n">x</span><span class="p">[</span><span class="n">sorted_index</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">d</span><span class="p">])</span><span class="o">/</span><span class="mi">2</span>
+                <span class="c1"># 遍历排序后的索引，并通过索引访问特征值，尝试在每个不同的特征值之间找到最佳分割点。如果当前位置与前一个位置的特征值不同，则计算这两个值的中点作为候选分割值 v。</span>
+                <span class="n">x_l</span><span class="p">,</span><span class="n">x_r</span><span class="p">,</span><span class="n">y_l</span><span class="p">,</span><span class="n">y_r</span><span class="o">=</span><span class="n">split</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="n">v</span><span class="p">)</span>
+                <span class="n">e</span><span class="o">=</span><span class="n">entropy</span><span class="p">(</span><span class="n">y_l</span><span class="p">)</span><span class="o">+</span><span class="n">entropy</span><span class="p">(</span><span class="n">y_r</span><span class="p">)</span>
+                <span class="c1"># 计算分割后的熵 e，即左半部分和右半部分标签的熵之和</span>
+                <span class="k">if</span> <span class="n">e</span><span class="o">&lt;</span><span class="n">best_entropy</span><span class="p">:</span>
+                    <span class="n">best_entropy</span><span class="p">,</span><span class="n">best_d</span><span class="p">,</span><span class="n">best_v</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="n">v</span>
+                    <span class="c1"># 如果当前分割的熵小于 best_entropy，则更新 best_entropy、best_d 和 best_v 为当前分割的熵、特征和分割值。</span>
+    <span class="k">return</span> <span class="n">best_entropy</span><span class="p">,</span><span class="n">best_d</span><span class="p">,</span><span class="n">best_v</span>
+    <span class="c1"># best_entropy: 分割后的最小熵值。</span>
+    <span class="c1"># best_d: 最佳分割特征的索引。</span>
+    <span class="c1"># best_v: 最佳分割点的值</span>
+
+
+
+<span class="c1"># 加载数据(鸢尾花)</span>
+<span class="n">d</span><span class="o">=</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_iris</span><span class="p">()</span>
+<span class="n">x</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">data</span><span class="p">[:,</span><span class="mi">2</span><span class="p">:]</span> <span class="c1">#只选择了数据集中的最后两个特征</span>
+<span class="n">y</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">target</span> <span class="c1"># 标签</span>
+<span class="c1"># 计算出最优划分属性和最优值</span>
+<span class="n">best_entropy</span><span class="o">=</span><span class="n">try_spit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">best_d</span><span class="o">=</span><span class="n">try_spit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">best_v</span><span class="o">=</span><span class="n">try_spit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
+<span class="c1"># 使用最优划分属性和值进行划分</span>
+<span class="n">x_l</span><span class="p">,</span><span class="n">x_r</span><span class="p">,</span><span class="n">y_l</span><span class="p">,</span><span class="n">y_r</span><span class="o">=</span><span class="n">split</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">best_d</span><span class="p">,</span><span class="n">best_v</span><span class="p">)</span>
+<span class="c1"># 打印结果</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;叶子结点的熵值：&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">entropy</span><span class="p">(</span><span class="n">y_l</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;分支结点的熵值：&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">entropy</span><span class="p">(</span><span class="n">y_r</span><span class="p">))</span>
+</code></pre></div>
+
+<h1 id="autograd">Autograd</h1>
+<p>在训练一个神经网络时，梯度的计算是一个关键的步骤，它为神经网络的优化提供了关键数据<br />
+但是在面临复杂神经网络的时候导数的计算就成为一个难题，要求人们解出复杂、高维的方程是不现实的<br />
+这就是自动微分出现的原因，当前最流行的深度学习框架如 PyTorch、Tensorflow 等都提供了自动微分的支持，让人们只需要很少的工作就能自动计算出复杂函数的梯度  </p>
+<h2 id="pytorch-autograd">Pytorch 中的 Autograd</h2>
+<p>Tensor(张量) 是 PyTorch 实现多维数组计算和自动微分的关键数据结构<br />
+当设置 .requires_grad = True 之后，在其上进行的各种操作就会被记录下来，用于后续的梯度计算，其内部实现机制被称为动态计算图(dynamic computation graph)   </p>
+<p>autograd 机制能够记录作用于 Tensor 上的所有操作，生成一个动态计算图。图的叶子节点是输入的数据，根节点是输出的结果 <br />
+当在根节点调用 .backward() 的时候就会从根到叶应用链式法则计算梯度<br />
+默认情况下，只有 .requires_grad 和 is_leaf 两个属性都为 True 的节点才会被计算导数，并存储到 grad 中  </p>
+<h3 id="requires_grad">requires_grad属性</h3>
+<p>requires_grad 是 PyTorch 中Tensor的一个属性，用于指示是否需要对张量进行梯度计算<br />
+requires_grad 属性默认为 False，默认是不需要求导的<br />
+requires_grad=True：表示需要对这个张量进行梯度计算，且所有依赖它的节点 requires_grad 也会是 True  </p>
+<h3 id="backward">backward函数</h3>
+<p>backward() 函数是 PyTorch 中用于执行反向传播的关键函数，在需要被求导的节点上调用 backward 函数会计算梯度值到相应的节点上<br />
+backward 需要一个重要的参数 grad_tensor，但如果节点只含有一个标量值，这个参数就可以省略  </p>
+<p>backward 函数本身没有返回值，它计算出来的梯度存放在叶子节点的 grad 属性中<br />
+PyTorch 文档中提到，如果 grad 属性不为空，新计算出来的梯度值会直接加到旧值上面  </p>
+<p>为什么不直接覆盖旧的结果呢？这是因为有些 Tensor 可能有多个输出，那么就需要调用多个 backward<br />
+叠加的处理方式使得 backward 不需要考虑之前有没有被计算过导数，只需要加上去就行了，这使得设计变得更简单
+因此我们用户在反向传播之前，常常需要用 zero_grad 函数对导数手动清零，确保计算出来的是正确的结果</p>
+<h3 id="_38">示例</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="c1"># 导入了 PyTorch 库，并将 torch.Tensor 赋值给 Tensor</span>
+<span class="n">Tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+<span class="c1"># 这样做并不是必需的，可以直接使用 torch.Tensor，但这样写可能在某些情况下使代码更简洁</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">task</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
+   <span class="c1"># 定义了一个名为 task 的函数，它接受一个 Tensor 类型的参数 x，并返回一个 Tensor 类型的值。这个函数的目的是计算并返回输入张量 x 的梯度。</span>
+
+   <span class="n">y</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="mi">6</span>
+
+   <span class="n">z</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="n">y</span> <span class="o">*</span> <span class="mi">3</span>
+   <span class="c1"># 将 y 的平方乘以 3，得到新的张量 z。注意，这里的乘法是逐元素的，不是矩阵乘法</span>
+
+   <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">z</span><span class="p">)</span>
+   <span class="c1"># 将 z 乘以 3，然后计算结果的均值，得到标量 out。torch.mean 函数会计算张量中所有元素的平均值</span>
+
+   <span class="n">out</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span> <span class="c1">#计算梯度</span>
+   <span class="c1"># 自动微分的核心部分。它调用 out 的 .backward() 方法，触发反向传播过程。</span>
+   <span class="c1"># 在反向传播过程中，PyTorch 会沿着计算图从 out 开始，逆向计算每个节点的梯度，并将梯度存储在各个张量的 .grad 属性中。</span>
+
+   <span class="n">result</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">grad</span>
+   <span class="c1"># 从 x 的 .grad 属性中读取梯度值，并将其存储在 result 中</span>
+   <span class="c1"># x.grad 将包含 x 对 out 的梯度，即  ∂x/∂out</span>
+   <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+
+<h2 id="_39">静态图动态图设计</h2>
+<p>目前神经网络框架分为静态图框架和动态图框架，PyTorch 和 TensorFlow、Caffe 等框架最大的区别就是他们拥有不同的计算图表现形式<br />
+TensorFlow 使用静态图，这意味着我们先定义计算图，然后不断使用它，而在 PyTorch 中，每次都会重新构建一个新的计算图  </p>
+<p>动态图比较方便 debug，使用者能够用任何他们喜欢的方式进行 debug，同时非常直观<br />
+而静态图是通过先定义后运行的方式，之后再次运行的时候就不再需要重新构建计算图，所以速度会比动态图更快  </p>
+<p>动态图：在计算的时候，就会把计算过程动态图存储起来。每次前向过程都会重新建立一个新图<br />
+静态图：静态图需要预先定义好运算规则流程，然后把运算流程存储下来  </p>
+<p>动态图：运算与搭建同时进行；灵活，易调节<br />
+静态图：先搭建图，后运算；高效，不灵活  </p>
+<p>∂w/∂y= ∂w/∂a * ∂a/∂y + ∂w/∂b *　∂b/∂y =2×w+x+1=5  </p>
+<div class="highlight"><pre><span></span><code>w = torch.tensor([1.],requires_grad = True)
+x = torch.tensor([2.],requires_grad = True)
+a = w+x
+b = w+1
+y = a*b
+y.backward()
+print(w.grad)
+
+输出：
+tensor([5.])
+</code></pre></div>
+
+<p>为了减少内存，在反向传播结束之后，非叶子节点的梯度会被释放掉  </p>
+<div class="highlight"><pre><span></span><code>w = torch.tensor([1.],requires_grad = True)
+x = torch.tensor([2.],requires_grad = True)
+a = w+x
+b = w+1
+y = a*b
+y.backward()
+print(w.is_leaf,x.is_leaf,a.is_leaf,b.is_leaf,y.is_leaf)
+print(w.grad,x.grad,a.grad,b.grad,y.grad)
+
+输出：
+True True False False False
+tensor([5.]) tensor([2.]) None None None
+</code></pre></div>
+
+<p>可以看到只有 x 和 w 是叶子节点，然后反向传播计算完梯度后(.backward() 之后)，只有叶子节点的梯度保存下来了<br />
+也可以通过 .retain_grad() 来保留非任意节点的梯度值  </p>
+<div class="highlight"><pre><span></span><code>w = torch.tensor([1.],requires_grad = True)
+x = torch.tensor([2.],requires_grad = True)
+a = w+x
+a.retain_grad()
+b = w+1
+y = a*b
+y.backward()
+print(w.is_leaf,x.is_leaf,a.is_leaf,b.is_leaf,y.is_leaf)
+print(w.grad,x.grad,a.grad,b.grad,y.grad)
+
+输出：
+True True False False False
+tensor([5.]) tensor([2.]) tensor([2.]) None None
+</code></pre></div>
+
+<p>torch.tensor 有一个属性 grad_fn,grad_fn 的作用是记录创建该张量时所用的函数，这个属性反向传播的时候会用到<br />
+例如在上面的例子中，y.grad_fn=MulBackward0，表示 y 是通过乘法得到的,所以求导的时候就是用乘法的求导法则<br />
+同样的，a.grad=AddBackward0 表示 a 是通过加法得到的，使用加法的求导法则  </p>
+<div class="highlight"><pre><span></span><code>w = torch.tensor([1.],requires_grad = True)
+x = torch.tensor([2.],requires_grad = True)
+a = w+x
+a.retain_grad()
+b = w+1
+y = a*b
+y.backward()
+print(y.grad_fn)
+print(a.grad_fn)
+print(w.grad_fn)
+
+输出：
+&lt;MulBackward0 object at 0x7f95016326d8&gt;
+&lt;AddBackward0 object at 0x7f96b832d3c8&gt;
+None
+</code></pre></div>
+
+<h2 id="_40">正向反向传播</h2>
+<p>正向传播（forward propagation）是指对神经网络沿着从输入层到输出层的顺序，依次计算并存储模型的中间变量（包括输出）<br />
+反向传播（back-propagation）指的是计算神经网络参数梯度的方法<br />
+总的来说，反向传播依据微积分中的链式法则，沿着从输出层到输入层的顺序，依次计算并存储目标函数有关神经网络各层的中间变量以及参数的梯度  </p>
+<h3 id="_41">示例</h3>
+<p>使用神经网络拟合曲线：y=x^2−2x+3，给定 x 的范围为 (0,1)。为了简便起见，该神经网络不加入正则项。</p>
+<p>编程示例</p>
+<p>数据：</p>
+<div class="highlight"><pre><span></span><code><span class="nx">x_train</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">np</span><span class="p">.</span><span class="nx">array</span><span class="p">([[</span><span class="m m-Double">3.3</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">4.4</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">5.5</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">6.71</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">6.93</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">4.168</span><span class="p">],</span>
+<span class="w">                   </span><span class="p">[</span><span class="m m-Double">9.779</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">6.182</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">7.59</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.167</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">7.042</span><span class="p">],</span>
+<span class="w">                   </span><span class="p">[</span><span class="m m-Double">10.791</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">5.313</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">7.997</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">3.1</span><span class="p">]],</span><span class="w"> </span><span class="nx">dtype</span><span class="p">=</span><span class="nx">np</span><span class="p">.</span><span class="nx">float32</span><span class="p">)</span>
+<span class="nx">y_train</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">np</span><span class="p">.</span><span class="nx">array</span><span class="p">([[</span><span class="m m-Double">1.7</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.76</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.09</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">3.19</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">1.694</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">1.573</span><span class="p">],</span>
+<span class="w">                   </span><span class="p">[</span><span class="m m-Double">3.366</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.596</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.53</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">1.221</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.827</span><span class="p">],</span>
+<span class="w">                   </span><span class="p">[</span><span class="m m-Double">3.465</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">1.65</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">2.904</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="m m-Double">1.3</span><span class="p">]],</span><span class="w"> </span><span class="nx">dtype</span><span class="p">=</span><span class="nx">np</span><span class="p">.</span><span class="nx">float32</span><span class="p">)</span>
+<span class="nx">x_train</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">torch</span><span class="p">.</span><span class="nx">from_numpy</span><span class="p">(</span><span class="nx">x_train</span><span class="p">)</span>
+<span class="nx">y_train</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nx">torch</span><span class="p">.</span><span class="nx">from_numpy</span><span class="p">(</span><span class="nx">y_train</span><span class="p">)</span>
+</code></pre></div>
+
+<p>使用 pytorch 搭建网络结构，代码如下：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Linear Regression Model</span>
+<span class="k">class</span> <span class="n">LinearRegression</span>(<span class="n">nn</span>.<span class="n">Module</span>):
+   <span class="n">def</span> <span class="n">__init__</span>(<span class="nb">self</span>):
+       <span class="n">super</span>(<span class="n">LinearRegression</span>, <span class="nb">self</span>).<span class="n">__init__</span>()
+       <span class="nb">self</span>.<span class="n">linear</span> = <span class="n">nn</span>.<span class="n">Linear</span>(<span class="mi">1</span>, <span class="mi">1</span>)  <span class="c1"># input and output is 1 dimension</span>
+   <span class="n">def</span> <span class="n">forward</span>(<span class="nb">self</span>, <span class="nb">x</span>):
+       <span class="n">out</span> = <span class="nb">self</span>.<span class="n">linear</span>(<span class="nb">x</span>)
+       <span class="k">return</span> <span class="n">out</span>
+</code></pre></div>
+
+<p>训练网络参数，代码如下：</p>
+<div class="highlight"><pre><span></span><code>model = LinearRegression()
+<span class="gh">#</span> 定义loss和优化函数
+criterion = nn.MSELoss()
+optimizer = optim.SGD(model.parameters(), lr=1e-4)
+num_epochs = 2000
+for epoch in range(num_epochs):
+   inputs = Variable(x_train)
+   target = Variable(y_train)
+   # 正向传播
+   out = model(inputs)
+   loss = criterion(out, target)
+   # 反向传播
+   optimizer.zero_grad()
+   loss.backward()
+   # 更新参数
+   optimizer.step()
+   if (epoch+1) % 20 == 0:
+       print(&#39;Epoch[{}/{}], loss: {:.6f}&#39;
+           .format(epoch+1, num_epochs, loss.data))
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span><span class="p">,</span> <span class="n">optim</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.autograd</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variable</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 训练数据</span>
+<span class="n">x_train</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="kp">array</span><span class="p">([[</span><span class="mf">3.3</span><span class="p">],</span> <span class="p">[</span><span class="mf">4.4</span><span class="p">],</span> <span class="p">[</span><span class="mf">5.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.71</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.93</span><span class="p">],</span> <span class="p">[</span><span class="mf">4.168</span><span class="p">],</span>
+                   <span class="p">[</span><span class="mf">9.779</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.182</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.59</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.167</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.042</span><span class="p">],</span>
+                   <span class="p">[</span><span class="mf">10.791</span><span class="p">],</span> <span class="p">[</span><span class="mf">5.313</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.997</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.1</span><span class="p">]],</span> <span class="kp">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+
+<span class="n">y_train</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="kp">array</span><span class="p">([[</span><span class="mf">1.7</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.76</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.09</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.19</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.694</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.573</span><span class="p">],</span>
+                   <span class="p">[</span><span class="mf">3.366</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.596</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.53</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.221</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.827</span><span class="p">],</span>
+                   <span class="p">[</span><span class="mf">3.465</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.65</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.904</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.3</span><span class="p">]],</span> <span class="kp">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+
+<span class="c1"># 将numpy数组转换为torch张量</span>
+<span class="n">x_train</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">x_train</span><span class="p">)</span>
+<span class="n">y_train</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">y_train</span><span class="p">)</span>
+
+<span class="c1"># Linear Regression Model</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LinearRegression</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">   </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">   线性回归模型类</span>
+<span class="sd">   &quot;&quot;&quot;</span>
+   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+       <span class="nb">super</span><span class="p">(</span><span class="n">LinearRegression</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+       <span class="bp">self</span><span class="o">.</span><span class="n">linear</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># input and output is 1 dimension</span>
+
+   <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="w">       </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">       前向传播函数</span>
+<span class="sd">       参数:</span>
+<span class="sd">           x: 输入数据</span>
+<span class="sd">       返回:</span>
+<span class="sd">           out: 线性回归的输出</span>
+<span class="sd">       &quot;&quot;&quot;</span>
+       <span class="n">out</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+       <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span>
+<span class="c1"># 定义loss和优化函数</span>
+<span class="n">criterion</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">MSELoss</span><span class="p">()</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">():</span>
+<span class="w">   </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">   训练函数</span>
+<span class="sd">   &quot;&quot;&quot;</span>
+   <span class="c1"># 开始训练</span>
+   <span class="n">num_epochs</span> <span class="o">=</span> <span class="mi">2000</span>
+   <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_epochs</span><span class="p">):</span>
+       <span class="n">inputs</span> <span class="o">=</span> <span class="n">Variable</span><span class="p">(</span><span class="n">x_train</span><span class="p">)</span>
+       <span class="n">target</span> <span class="o">=</span> <span class="n">Variable</span><span class="p">(</span><span class="n">y_train</span><span class="p">)</span>
+
+       <span class="c1"># 正向传播</span>
+       <span class="c1">########## Begin ##########</span>
+       <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
+       <span class="c1">########## End ##########</span>
+
+       <span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+       <span class="c1"># 反向传播</span>
+       <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+       <span class="c1">########## Begin ##########</span>
+       <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+       <span class="c1">########## End ##########</span>
+
+       <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+
+       <span class="k">if</span> <span class="p">(</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">20</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+           <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Epoch[</span><span class="si">{}</span><span class="s1">/</span><span class="si">{}</span><span class="s1">], loss: </span><span class="si">{:.6f}</span><span class="s1">&#39;</span>
+               <span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_epochs</span><span class="p">,</span> <span class="n">loss</span><span class="o">.</span><span class="n">data</span><span class="p">))</span>
+
+   <span class="k">return</span> <span class="n">loss</span><span class="o">.</span><span class="n">data</span>
+</code></pre></div>
+
+<h2 id="_42">损失函数</h2>
+<p>一般来说，我们在进行机器学习任务时，使用的每一个算法都有一个目标函数，算法便是对这个目标函数进行优化<br />
+特别是在分类或者回归任务中，便是使用损失函数(Loss Function)作为其目标函数，又称为代价函数(Cost Function)  </p>
+<h3 id="_43">常见的损失函数</h3>
+<p>损失函数是用来评价模型的预测值与真实值的不一致程度，它是一个非负实值函数。通常使用 L(Y,f(x)) 来表示，损失函数越小，模型的性能就越好</p>
+<ul>
+<li>
+<p>Zero-one Loss (0-1 损失)
+    如果预测值与目标值不相等，那么为 1，否则为 0  </p>
+</li>
+<li>
+<p>Perceptron Loss(感知损失)</p>
+</li>
+<li>
+<p>Hinge Loss (铰链损失)
+    如在 SVM 中解决几何间隔最大化问题  </p>
+</li>
+<li>
+<p>Cross Entropy (交叉熵损失函数)
+    使用似然函数最大化时，其形式是进行连乘，但是为了便于处理，一般会套上 log，这样便可以将连乘转化为求和，由于 log 函数是单调递增函数，因此不会改变优化结果<br />
+    因此 log 类型的损失函数也是一种常见的损失函数，如在 LR(Logistic Regression, 逻辑回归)中使用交叉熵(Cross Entropy)作为其损失函数 </p>
+</li>
+<li>
+<p>Square Loss (平方误差损失) 
+    常用于回归中，若加和再求平均即 MSE</p>
+</li>
+</ul>
+<h3 id="_44">示例</h3>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="n">y1</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">y2</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="c1"># 均方差误差（MSELoss）</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">MSELoss</span><span class="p">()</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">loss</span><span class="p">(</span><span class="n">y1</span><span class="p">,</span> <span class="n">y2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
+<span class="n">输出</span><span class="err">：</span>
+<span class="n">MSELoss</span><span class="p">:</span>  <span class="n">tensor</span><span class="p">(</span><span class="mf">1.8335</span><span class="p">,</span> <span class="n">grad_fn</span><span class="o">=&lt;</span><span class="n">MseLossBackward</span><span class="o">&gt;</span><span class="p">)</span>
+</code></pre></div>
+
+<h1 id="_45">支持向量机</h1>
+<p>fit() 方法：用于训练 SVM，具体参数已经在定义 SVC对象的时候给出了，这时候只需要给出数据集X和X对应的标签y即可<br />
+predict() 方法: 基于以上的训练，对预测样本T进行类别预测，因此只需要接收一个测试集T，该函数返回一个数组表示个测试样本的类别  </p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm</span> <span class="c1"># 调用sklearn实现svm算法</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_iris</span> <span class="c1">#加载sklearn库中的数据集</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span> <span class="c1">#划分测试集训练集</span>
+<span class="c1"># 加载数据集</span>
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">()</span>
+<span class="n">data_x</span> <span class="o">=</span> <span class="n">dataset</span><span class="o">.</span><span class="n">data</span> <span class="c1">#定义数据</span>
+<span class="n">data_y</span> <span class="o">=</span> <span class="n">dataset</span><span class="o">.</span><span class="n">target</span> <span class="c1">#定义标签</span>
+<span class="c1"># 划分训练集和测试集</span>
+<span class="n">x_train</span><span class="p">,</span><span class="n">x_test</span><span class="p">,</span><span class="n">y_train</span><span class="p">,</span><span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">data_x</span><span class="p">,</span><span class="n">data_y</span><span class="p">,</span><span class="n">test_size</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="c1">#调用svm函数中的SVC核心算法</span>
+<span class="n">clf</span> <span class="o">=</span> <span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">()</span>
+<span class="n">clf</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span><span class="n">y_train</span><span class="p">)</span> <span class="c1">#开始训练svm模型</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span> <span class="c1">#开始测试</span>
+<span class="c1"># 准确率</span>
+<span class="n">cnt</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y_test</span><span class="p">)):</span>  
+    <span class="k">if</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">y_test</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+        <span class="n">cnt</span> <span class="o">+=</span><span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cnt</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+<span class="c1"># 评估模型</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clf</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">))</span> <span class="c1">#它提供了一个缺省的评估法则来评估模型,简要的说,它用你训练好的模型在测试集上进行评分（0~1）1分代表最好</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clf</span><span class="o">.</span><span class="n">support_vectors_</span><span class="p">)</span>  <span class="c1">#输出当前的支持向量</span>
+</code></pre></div>
+
+<p>svm.SVC()函数中的参数设置详解  </p>
+<ul>
+<li>
+<p>C: 正则化参数，float参数，默认值为1.0<br />
+平衡分类间隔与误分类样本的容忍度，错误项的惩罚系数<br />
+C越大，即对分错样本的惩罚程度越大，因此在训练样本中准确率越高，但是泛化能力降低，也就是对测试数据的分类准确率降低<br />
+相反，减小C的话，容许训练样本中有一些误分类错误样本，泛化能力强<br />
+对于训练样本带有噪声的情况，一般采用后者，把训练样本集中错误分类的样本作为噪声  </p>
+</li>
+<li>
+<p>kernel: 核函数，str参数 默认为 rbf <br />
+可选参数有：<br />
+linear: 线性核函数<br />
+poly：多项式核函数<br />
+rbf：径像核函数/高斯核<br />
+sigmod :sigmod核函数<br />
+precomputed: 核矩阵  </p>
+</li>
+<li>
+<p>gamma: 核函数系数，float参数 默认为 auto <br />
+核函数系数，只对 rbf, poly, sigmod 有效<br />
+控制核函数的“影响力范围”<br />
+gamma越大：单个样本影响范围小，决策边界复杂（易过拟合）<br />
+gamma越小：单个样本影响范围大，决策边界平滑（易欠拟合）<br />
+如果 gamma 为 auto，代表其值为样本特征数的倒数，即1/n_features  </p>
+</li>
+<li>
+<p>coef0: 核函数独立项，float参数 默认为0.0  <br />
+核函数中的独立项，只有对 poly 和 sigmod 核函数有用，是指其中的参数c  </p>
+</li>
+<li>
+<p>probability：概率估计，bool 参数 默认为 False<br />
+是否启用概率估计。 这必须在调用 fit() 之前启用，并且会 fit() 方法速度变慢。<br />
+启用后可使用predict_proba()输出类别概率  </p>
+</li>
+<li>
+<p>cache_size： float参数 默认为200<br />
+指定训练所需要的内存，以 MB 为单位，默认为200MB   </p>
+</li>
+<li>
+<p>class_weight：类别权重，字典类型或者 balance 字符串。默认为 None <br />
+给每个类别分别设置不同的惩罚参数 C，如果没有给，则会给所有类别都给C=1，即前面参数指出的参数 C<br />
+如果给定参数 balance，则使用y的值自动调整与输入数据中的类频率成反比的权重  </p>
+</li>
+<li>
+<p>verbose ： bool 参数 默认为 False<br />
+是否启用详细输出。 此设置利用 libsvm 中的每个进程运行时设置，如果启用，可能无法在多线程上下文中正常工作。一般情况都设为  False，不用管它  </p>
+</li>
+<li>
+<p>max_iter ：最大迭代次数，int 参数 默认为-1<br />
+最大迭代次数，如果为-1，表示不限制  </p>
+</li>
+<li>
+<p>random_state： int 型参数 默认为 None<br />
+伪随机数发生器的种子,在混洗数据时用于概率估计  </p>
+</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">svm</span> <span class="c1"># 加载sklearn库来调用svm算法</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span> <span class="c1">#输入的数据</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1">#输入数据对应的类别(标签)</span>
+<span class="c1"># 调用svm函数中的SVC核心算法</span>
+<span class="n">clf</span> <span class="o">=</span> <span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">();</span>    
+<span class="c1"># 开始训练</span>
+<span class="n">clf</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
+<span class="c1"># 测试</span>
+<span class="n">test_X</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]]</span> <span class="c1">#输入需要预测的数据</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_X</span><span class="p">))</span>       <span class="c1"># 调用预测函数进行分类</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">clf</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">y</span><span class="p">))</span> <span class="c1">#它提供了一个缺省的评估法则来评估模型,简要的说,它用你训练好的模型在测试集上进行评分（0~1）1分代表最好</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clf</span><span class="o">.</span><span class="n">support_vectors_</span><span class="p">)</span>  <span class="c1">#输出当前的支持向量</span>
+</code></pre></div>
+
+<h1 id="_46">朴素贝叶斯</h1>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">TfidfVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.naive_bayes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultinomialNB</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">roc_auc_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">classification_report</span>
+
+<span class="n">data_path</span> <span class="o">=</span><span class="s1">&#39;/data/bigfiles/5297379b-7cd5-4239-bcac-e2d361753393&#39;</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">data_path</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s1">&#39;</span><span class="se">\t</span><span class="s1">&#39;</span><span class="p">,</span><span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="c1">######Begin ######</span>
+
+<span class="c1"># 将label编码，替换为数值形式：ham -&gt; 1, spam -&gt; 0</span>
+<span class="n">df</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">to_replace</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;spam&#39;</span><span class="p">,</span> <span class="s1">&#39;ham&#39;</span><span class="p">],</span> <span class="n">value</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="c1"># 完成数据划分及词向量的转化</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># 邮件内容</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># 标签</span>
+<span class="c1"># 划分训练集和测试集 使用random_state=0确保结果可复现</span>
+<span class="n">X_train_raw</span><span class="p">,</span><span class="n">X_test_raw</span><span class="p">,</span><span class="n">y_train</span><span class="p">,</span><span class="n">y_test</span><span class="o">=</span><span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">random_state</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="c1"># 初始化TfidfVectorizer，用于将文本数据转化为词向量</span>
+<span class="n">vectorizer</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">()</span>
+<span class="c1"># 对训练集进行fit和transform，学习词汇表并生成词向量</span>
+<span class="n">x_train</span> <span class="o">=</span> <span class="n">vectorizer</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train_raw</span><span class="p">)</span>
+<span class="c1"># 对测试集进行transform，仅使用训练集学到的词汇表生成词向量</span>
+<span class="n">x_test</span> <span class="o">=</span> <span class="n">vectorizer</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test_raw</span><span class="p">)</span>
+
+
+<span class="c1"># 构建模型及训练</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">MultinomialNB</span><span class="p">()</span>
+
+<span class="c1">#对于测试集x_test进行预测</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span><span class="n">y_train</span><span class="p">)</span>
+<span class="c1"># 对测试集进行预测，得到分类标签</span>
+<span class="n">x_pre_test</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+<span class="c1"># 对测试集进行预测，得到每个类别的概率</span>
+<span class="n">x_pro_test</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+<span class="c1">#计算验证集的auc值,参数为预测值和概率估计</span>
+<span class="n">auc</span><span class="o">=</span><span class="n">roc_auc_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">x_pro_test</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="c1">###### End ######</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;auc的值:</span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">auc</span><span class="p">))</span>
+</code></pre></div>
+
+<p>from sklearn.naive_bayes import MultinomialNB<br />
+fit函数实现了朴素贝叶斯分类算法训练模型的功能，predict函数实现了法模型预测的功能   </p>
+<p>其中fit函数的参数如下： <br />
+X：大小为[样本数量,特征数量]的ndarry，存放训练样本<br />
+Y：值为整型，大小为[样本数量]的ndarray，存放训练样本的分类标签  </p>
+<p>而predict函数有一个向量输入：<br />
+X：大小为[样本数量,特征数量]的ndarry，存放预测样本  </p>
+<p>MultinomialNB的使用代码如下：<br />
+clf = MultinomialNB()<br />
+clf.fit(X_train, Y_train)<br />
+result = clf.predict(X_test)  </p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span>  
+<span class="c1"># 从sklearn.feature_extraction.text里导入文本特征向量化模块</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.naive_bayes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultinomialNB</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">news_predict</span><span class="p">(</span><span class="n">train_sample</span><span class="p">,</span> <span class="n">train_label</span><span class="p">,</span> <span class="n">test_sample</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">    训练模型并进行预测,返回预测结果</span>
+<span class="sd">    :param train_sample:原始训练集中的新闻文本,类型为ndarray</span>
+<span class="sd">    :param train_label:训练集中新闻文本对应的主题标签,类型为ndarray</span>
+<span class="sd">    :test_sample:原始测试集中的新闻文本,类型为ndarray</span>
+<span class="sd">    &#39;&#39;&#39;</span>
+
+    <span class="c1">#实例化向量化对象</span>
+    <span class="n">vec</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">()</span>
+    <span class="c1">#将训练集中的新闻向量化</span>
+    <span class="n">train_sample</span> <span class="o">=</span> <span class="n">vec</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">train_sample</span><span class="p">)</span>
+    <span class="c1">#将测试集中的新闻向量化</span>
+    <span class="n">test_sample</span> <span class="o">=</span> <span class="n">vec</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">test_sample</span><span class="p">)</span>  
+
+    <span class="n">clf</span> <span class="o">=</span> <span class="n">MultinomialNB</span><span class="p">()</span>
+    <span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_sample</span><span class="p">,</span> <span class="n">train_label</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_sample</span><span class="p">)</span>    
+    <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+
+<h2 id="_47">算法流程</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">编号</th>
+<th style="text-align: center;">颜色</th>
+<th style="text-align: center;">声音</th>
+<th style="text-align: center;">纹理</th>
+<th style="text-align: center;">是否为好瓜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">绿</td>
+<td style="text-align: center;">清脆</td>
+<td style="text-align: center;">清晰</td>
+<td style="text-align: center;">是</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">黄</td>
+<td style="text-align: center;">浑厚</td>
+<td style="text-align: center;">模糊</td>
+<td style="text-align: center;">否</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">绿</td>
+<td style="text-align: center;">浑厚</td>
+<td style="text-align: center;">模糊</td>
+<td style="text-align: center;">是</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">绿</td>
+<td style="text-align: center;">清脆</td>
+<td style="text-align: center;">清晰</td>
+<td style="text-align: center;">是</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">黄</td>
+<td style="text-align: center;">浑厚</td>
+<td style="text-align: center;">模糊</td>
+<td style="text-align: center;">是</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">绿</td>
+<td style="text-align: center;">清脆</td>
+<td style="text-align: center;">清晰</td>
+<td style="text-align: center;">否</td>
+</tr>
+</tbody>
+</table>
+<p>从表中数据可以看出：<br />
+P(是好瓜)=4/6<br />
+P(颜色绿|是好瓜)=3/4<br />
+P(颜色黄|是好瓜)=1/4<br />
+P(声音清脆|是好瓜)=1/2<br />
+P(声音浑厚|是好瓜)=1/2<br />
+P(纹理清晰|是好瓜)=1/2<br />
+P(纹理模糊|是好瓜)=1/2<br />
+P(不是好瓜)=2/6<br />
+P(颜色绿|不是好瓜)=1/2<br />
+P(颜色黄|是好瓜)=1/2<br />
+P(声音清脆|不是好瓜)=1/2<br />
+P(声音浑厚|不是好瓜)=1/2<br />
+P(纹理清晰|不是好瓜)=1/2<br />
+P(纹理模糊|不是好瓜)=1/2  </p>
+<p>预测一下这个西瓜是不是好瓜  </p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">颜色</th>
+<th style="text-align: center;">声音</th>
+<th style="text-align: center;">纹理</th>
+<th style="text-align: center;">是否为好瓜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">绿</td>
+<td style="text-align: center;">清脆</td>
+<td style="text-align: center;">清晰</td>
+<td style="text-align: center;">？</td>
+</tr>
+</tbody>
+</table>
+<p>假设事件A1为好瓜，事件B为绿，事件C为清脆，事件D为清晰。则有：  </p>
+<p>P(A1)P(B|A1)P(C|A1)P(D|A1)= 4/6 * 3/4 * 1/2 * 1/2 = 1/8  </p>
+<p>假设事件A2为不是好瓜，则有：  </p>
+<p>P(A2)P(B|A2)P(C|A2)P(D|A2)= 2/6 * 1/2 * 1/2 * 1/2 = 1/24  </p>
+<p>由于 1/8 &gt; 1/24 所以这个西瓜是好瓜。  </p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 完成fit与predict函数,分别实现模型的训练与预测。</span>
+<span class="c1"># 在fit函数中需要将预测时需要的概率保存到self.label_prob和self.condition_prob这两个变量</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NaiveBayesClassifier</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        self.label_prob表示每种类别在数据中出现的概率</span>
+<span class="sd">        例如,{0:0.333, 1:0.667}表示数据中类别0出现的概率为0.333,类别1的概率为0.667</span>
+<span class="sd">        &#39;&#39;&#39;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span> <span class="o">=</span> <span class="p">{}</span><span class="c1"># 用于存储每个类别的先验概率，即每个类别在训练数据中出现的概率</span>
+<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        self.condition_prob表示每种类别确定的条件下各个特征出现的概率</span>
+<span class="sd">        例如训练数据集中的特征为 [[2, 1, 1],</span>
+<span class="sd">                              [1, 2, 2],</span>
+<span class="sd">                              [2, 2, 2],</span>
+<span class="sd">                              [2, 1, 2],</span>
+<span class="sd">                              [1, 2, 3]]</span>
+<span class="sd">        标签为[1, 0, 1, 0, 1]</span>
+<span class="sd">        那么当标签为0时第0列的值为1的概率为0.5,值为2的概率为0.5;</span>
+<span class="sd">        当标签为0时第1列的值为1的概率为0.5,值为2的概率为0.5;</span>
+<span class="sd">        当标签为0时第2列的值为1的概率为0,值为2的概率为1,值为3的概率为0;</span>
+<span class="sd">        当标签为1时第0列的值为1的概率为0.333,值为2的概率为0.666;</span>
+<span class="sd">        当标签为1时第1列的值为1的概率为0.333,值为2的概率为0.666;</span>
+<span class="sd">        当标签为1时第2列的值为1的概率为0.333,值为2的概率为0.333,值为3的概率为0.333;</span>
+<span class="sd">        因此self.label_prob的值如下:     </span>
+<span class="sd">        {</span>
+<span class="sd">            0:{</span>
+<span class="sd">                0:{</span>
+<span class="sd">                    1:0.5</span>
+<span class="sd">                    2:0.5</span>
+<span class="sd">                }</span>
+<span class="sd">                1:{</span>
+<span class="sd">                    1:0.5</span>
+<span class="sd">                    2:0.5</span>
+<span class="sd">                }</span>
+<span class="sd">                2:{</span>
+<span class="sd">                    1:0</span>
+<span class="sd">                    2:1</span>
+<span class="sd">                    3:0</span>
+<span class="sd">                }</span>
+<span class="sd">            }</span>
+<span class="sd">            1:</span>
+<span class="sd">            {</span>
+<span class="sd">                0:{</span>
+<span class="sd">                    1:0.333</span>
+<span class="sd">                    2:0.666</span>
+<span class="sd">                }</span>
+<span class="sd">                1:{</span>
+<span class="sd">                    1:0.333</span>
+<span class="sd">                    2:0.666</span>
+<span class="sd">                }</span>
+<span class="sd">                2:{</span>
+<span class="sd">                    1:0.333</span>
+<span class="sd">                    2:0.333</span>
+<span class="sd">                    3:0.333</span>
+<span class="sd">                }</span>
+<span class="sd">            }</span>
+<span class="sd">        }</span>
+<span class="sd">        &#39;&#39;&#39;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span> <span class="o">=</span> <span class="p">{}</span><span class="c1"># 用于存储在给定类别的条件下，每个特征取不同值的条件概率</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">feature</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        对模型进行训练,需要将各种概率分别保存在self.label_prob和self.condition_prob中</span>
+<span class="sd">        :param feature: 训练数据集所有特征组成的ndarray</span>
+<span class="sd">        :param label:训练数据集中所有标签组成的ndarray</span>
+<span class="sd">        :return: 无返回</span>
+<span class="sd">        &#39;&#39;&#39;</span>
+        <span class="c1">#********* Begin *********#</span>
+        <span class="n">row_num</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span>
+        <span class="n">col_num</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">label</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">/=</span> <span class="n">row_num</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">col_num</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">feature</span><span class="p">[:,</span><span class="n">i</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="p">)):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="p">[</span><span class="n">i</span><span class="p">])):</span>
+                <span class="k">if</span> <span class="n">feature</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label</span><span class="p">[</span><span class="n">i</span><span class="p">]]:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label</span><span class="p">[</span><span class="n">i</span><span class="p">]][</span><span class="n">j</span><span class="p">][</span><span class="n">feature</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label</span><span class="p">[</span><span class="n">i</span><span class="p">]][</span><span class="n">j</span><span class="p">][</span><span class="n">feature</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">label_key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label_key</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label_key</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                    <span class="n">total</span> <span class="o">+=</span> <span class="n">v</span>
+                <span class="k">for</span> <span class="n">kk</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label_key</span><span class="p">][</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label_key</span><span class="p">][</span><span class="n">k</span><span class="p">][</span><span class="n">kk</span><span class="p">]</span> <span class="o">/=</span> <span class="n">total</span>
+        <span class="c1">#********* End *********#</span>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">feature</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        对数据进行预测,返回预测结果</span>
+<span class="sd">        :param feature:测试数据集所有特征组成的ndarray,有多条数据</span>
+<span class="sd">        :return:预测结果,feature中有多少条数据,就需要返回长度为多少的list或者ndarry**</span>
+<span class="sd">        &#39;&#39;&#39;</span>
+        <span class="c1"># ********* Begin *********#</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">feature</span><span class="p">):</span>
+            <span class="n">prob</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span>
+            <span class="n">i1</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">label</span><span class="p">,</span><span class="n">label_prob</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">prob</span><span class="p">[</span><span class="n">i1</span><span class="p">]</span> <span class="o">=</span> <span class="n">label_prob</span>
+                <span class="k">for</span>  <span class="n">j</span>  <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
+                    <span class="n">prob</span><span class="p">[</span><span class="n">i1</span><span class="p">]</span> <span class="o">*=</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_prob</span><span class="p">[</span><span class="n">label</span><span class="p">][</span><span class="n">j</span><span class="p">][</span><span class="n">f</span><span class="p">[</span><span class="n">j</span><span class="p">]]</span>
+                <span class="n">i1</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">label_prob</span><span class="o">.</span><span class="n">keys</span><span class="p">())[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">prob</span><span class="p">)])</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+        <span class="c1">#********* End *********#</span>
+</code></pre></div>
+
+<h1 id="_48">聚类</h1>
+<h2 id="_49">外部指标</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># 导入 numpy 科学计算库</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 令 m=100</span>
+<span class="n">m</span> <span class="o">=</span> <span class="mi">100</span>
+
+<span class="c1"># lambda_true 表示参考模型给出的簇标记</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">lambda_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="n">m</span><span class="p">)</span>
+
+<span class="c1"># lambda_pred 表示通过聚类得到的簇标记</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">lambda_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="n">m</span><span class="p">)</span>
+
+<span class="c1"># 计算 a,b,c,d</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">b</span> <span class="o">=</span> <span class="n">c</span> <span class="o">=</span> <span class="n">d</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">j</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">lambda_true</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">lambda_true</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">lambda_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">lambda_pred</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">lambda_true</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">lambda_true</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">lambda_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">!=</span><span class="n">lambda_pred</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">b</span> <span class="o">=</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">lambda_true</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">!=</span><span class="n">lambda_true</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">lambda_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">lambda_pred</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span>
+
+
+<span class="c1"># 计算 Jaccard 系数</span>
+<span class="n">JC</span> <span class="o">=</span> <span class="n">a</span> <span class="o">/</span> <span class="p">(</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span>
+
+<span class="c1"># 计算 FM 指数</span>
+
+<span class="n">FM</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span> <span class="p">(</span><span class="n">a</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span> <span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">c</span><span class="p">)</span> <span class="p">)</span> <span class="p">)</span>
+
+<span class="c1"># 计算 Rand 指数</span>
+
+<span class="n">RI</span> <span class="o">=</span> <span class="p">(</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="p">)</span> <span class="p">)</span> <span class="o">/</span> <span class="p">(</span> <span class="n">m</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="p">)</span>
+
+<span class="c1"># 打印结果</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Jaccard 系数为</span><span class="si">{}</span><span class="s2">,FM 指数为</span><span class="si">{}</span><span class="s2">,Rand 指数为</span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">JC</span><span class="p">,</span> <span class="n">FM</span><span class="p">,</span> <span class="n">RI</span><span class="p">))</span>
+</code></pre></div>
+
+<h2 id="_50">内部指标</h2>
+<p>样本内平均距离，最远距离，
+样本间最近距离，中心点距离</p>
+<h2 id="k-means">K-Means算法</h2>
+<p>from sklearn.cluster import KMeans</p>
+<p>kmeans = KMeans(n_clusters=2)
+.fit(X)
+.predict(y)</p>
+<p>n_clusters 参数用于指定聚类的数量</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 从 sklearn.cluster 导入 KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 加载数据集</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mf">2.3</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">],</span> <span class="p">[</span><span class="mf">9.5</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">]])</span>
+
+<span class="c1"># 1：创建 KMeans 对象，令 n_clusters=2</span>
+<span class="n">kmeans</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># 2：调用 fit 函数执行训练过程</span>
+<span class="n">kmeans</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+
+<span class="c1"># 3：调用 predict 函数进行预测，预测的数据为 [0,0], [8,2], [10,3]</span>
+<span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">3</span><span class="p">]))</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">kmeans</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+
+<span class="c1"># 打印结果</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span>
+<span class="c1"># [0 1 1]</span>
+</code></pre></div>
+
+<h2 id="_51">应用示例</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_iris</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 加载鸢尾花数据集</span>
+<span class="n">iris</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">()</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">iris</span><span class="p">[</span><span class="s1">&#39;data&#39;</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">iris</span><span class="p">[</span><span class="s1">&#39;target&#39;</span><span class="p">]</span>
+
+<span class="c1"># 将数据集分为训练集和测试集</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">x_train</span><span class="p">,</span> <span class="n">x_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># 1：创建 KMeans 对象,令 n_clusters=4</span>
+<span class="n">kmeans</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># 2：调用 fit 函数执行训练过程</span>
+<span class="n">kmeans</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x_train</span><span class="p">)</span>
+
+<span class="c1"># 3：调用 predict 函数进行预测 </span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">kmeans</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span> 
+
+<span class="c1"># 打印结果</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;真实结果：</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;预测结果：</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+
+<span class="c1"># 计算 a,b,c,d</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">b</span> <span class="o">=</span> <span class="n">c</span> <span class="o">=</span> <span class="n">d</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">m</span> <span class="o">=</span> <span class="mi">15</span>
+<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">j</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">y_test</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">y_test</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">y_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">y_pred</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">y_test</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">y_test</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">y_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">!=</span><span class="n">y_pred</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">b</span> <span class="o">=</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">y_test</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">!=</span><span class="n">y_test</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="n">y_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">y_pred</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="c1"># 根据公式计算 Jaccard 系数</span>
+<span class="n">JC</span> <span class="o">=</span> <span class="n">a</span> <span class="o">/</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span>
+
+<span class="c1"># 根据公式计算 FM 指数</span>
+<span class="n">FM</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">((</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">c</span><span class="p">)))</span>
+
+<span class="c1"># 根据公式计算 Rand 指数</span>
+<span class="n">RI</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">m</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+
+<span class="c1"># 打印结果</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Jaccard 系数为</span><span class="si">{}</span><span class="s2">,FM 指数为</span><span class="si">{}</span><span class="s2">,Rand 指数为</span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">JC</span><span class="p">,</span> <span class="n">FM</span><span class="p">,</span> <span class="n">RI</span><span class="p">))</span>
+</code></pre></div>
         </article>
         <footer class="site-footer">
             <a href="../index.html">&larr; 返回首页</a>
@@ -2043,6 +3737,43 @@ joblib 提供了一个简单的 API 来保存和加载对象<br />
 <li><a class="toc-h2" href="#_28">评估模型并优化</a></li>
 <li><a class="toc-h2" href="#_29">完整代码</a></li>
 <li><a href="#_30">房价预测</a></li>
+<li><a href="#_31">===</a></li>
+<li><a href="#1">1 主要用法</a></li>
+<li><a href="#2">2 数据预处理（清理，特征工程，可视化）</a></li>
+<li><a href="#3">3 数据集划分与基本信息</a></li>
+<li><a class="toc-h3" href="#sklearnmodel_selectiontrain_test_split">sklearn.model_selection.train_test_split</a></li>
+<li><a class="toc-h3" href="#k">K折交叉验证</a></li>
+<li><a href="#4-f1">4 错误率与精度&查准率、查全率与F1</a></li>
+<li><a href="#5-mse">5 MSE</a></li>
+<li><a href="#6">6 过拟合、欠拟合、偏差与方差</a></li>
+<li><a href="#_32">线性回归</a></li>
+<li><a class="toc-h2" href="#linearregression">LinearRegression()</a></li>
+<li><a href="#_33">逻辑回归</a></li>
+<li><a class="toc-h2" href="#logisticregression">LogisticRegression()</a></li>
+<li><a class="toc-h2" href="#_34">参数选择</a></li>
+<li><a class="toc-h2" href="#_35">手写图像识别</a></li>
+<li><a href="#_36">决策树</a></li>
+<li><a class="toc-h2" href="#decisiontreeclassifier">DecisionTreeClassifier()</a></li>
+<li><a class="toc-h2" href="#_37">计算原理</a></li>
+<li><a href="#autograd">Autograd</a></li>
+<li><a class="toc-h2" href="#pytorch-autograd">Pytorch 中的 Autograd</a></li>
+<li><a class="toc-h3" href="#requires_grad">requires_grad属性</a></li>
+<li><a class="toc-h3" href="#backward">backward函数</a></li>
+<li><a class="toc-h3" href="#_38">示例</a></li>
+<li><a class="toc-h2" href="#_39">静态图动态图设计</a></li>
+<li><a class="toc-h2" href="#_40">正向反向传播</a></li>
+<li><a class="toc-h3" href="#_41">示例</a></li>
+<li><a class="toc-h2" href="#_42">损失函数</a></li>
+<li><a class="toc-h3" href="#_43">常见的损失函数</a></li>
+<li><a class="toc-h3" href="#_44">示例</a></li>
+<li><a href="#_45">支持向量机</a></li>
+<li><a href="#_46">朴素贝叶斯</a></li>
+<li><a class="toc-h2" href="#_47">算法流程</a></li>
+<li><a href="#_48">聚类</a></li>
+<li><a class="toc-h2" href="#_49">外部指标</a></li>
+<li><a class="toc-h2" href="#_50">内部指标</a></li>
+<li><a class="toc-h2" href="#k-means">K-Means算法</a></li>
+<li><a class="toc-h2" href="#_51">应用示例</a></li>
 </ul>
 </nav>
     <button class="back-to-top" id="backToTop" title="回到顶部">&uarr;</button>

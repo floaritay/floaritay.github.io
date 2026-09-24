@@ -47,7 +47,7 @@
     "path": "Agent/prompt.html",
     "mdPath": "Agent/prompt.md",
     "desc": "提示词（Prompt）：输入给 AI 模型的指令、问题、或文本输入。",
-    "updated": "2026-06-14"
+    "updated": "2026-09-21"
   },
   {
     "category": "Backend",
@@ -257,7 +257,7 @@
     "path": "Vibe_Coding/Claude.html",
     "mdPath": "Vibe_Coding/Claude.md",
     "desc": "...",
-    "updated": "2026-06-14"
+    "updated": "2026-09-21"
   },
   {
     "category": "Vibe_Coding",
@@ -400,6 +400,16 @@
     "updated": "2026-06-11"
   },
   {
+    "category": "basic",
+    "categoryName": "Basic",
+    "title": "vLLM",
+    "file": "vLLM.md",
+    "path": "basic/vLLM.html",
+    "mdPath": "basic/vLLM.md",
+    "desc": "vLLM 用于 LLM 推理和服务",
+    "updated": "2026-09-24"
+  },
+  {
     "category": "data_analysis",
     "categoryName": "数据分析",
     "title": "Matplotlib",
@@ -437,7 +447,7 @@
     "path": "machine_learning/Sklearn.html",
     "mdPath": "machine_learning/Sklearn.md",
     "desc": "Sklearn（全称 scikit-learn）是一个开源的机器学习库",
-    "updated": "2026-06-09"
+    "updated": "2026-09-24"
   },
   {
     "category": "machine_learning",
@@ -446,8 +456,8 @@
     "file": "ml.md",
     "path": "machine_learning/ml.html",
     "mdPath": "machine_learning/ml.md",
-    "desc": "d:\\floaritay\\machine_learning",
-    "updated": "2026-06-11"
+    "desc": "Scikit-learn是基于NumPy、SciPy和Matplotlib的开源Python机器学习包，它封装了一系列数据预处理、机器学习算法、模型选择等工具。",
+    "updated": "2026-09-21"
   },
   {
     "category": "python",
@@ -486,8 +496,8 @@
     "file": "others.md",
     "path": "python/others.html",
     "mdPath": "python/others.md",
-    "desc": "",
-    "updated": "2026-06-09"
+    "desc": "用来创建生成器函数。生成器函数是一种特殊的函数，它可以返回一个惰性迭代器",
+    "updated": "2026-09-21"
   },
   {
     "category": "python",
