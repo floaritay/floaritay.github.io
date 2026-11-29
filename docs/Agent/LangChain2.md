@@ -52,6 +52,7 @@
 - [14 Store](#14-store)
   - [14.1 Agent中使用Store](#141-agent中使用store)
   - [14.2 Store持久化](#142-store持久化)
+  - [14.3 记忆的检索、整理、压缩](#143-记忆的检索整理压缩)
 - [15 HITL](#15-hitl)
   - [15.1 interrupt()](#151-interrupt)
   - [15.2 interrupt_before / interrupt_after](#152-interrupt_before-interrupt_after)
@@ -60,7 +61,10 @@
   - [15.2 工具路由](#152-工具路由)
 - [16 RAG](#16-rag)
   - [16.1 文档解析与切块](#161-文档解析与切块)
-  - [16.2 RAG Agent](#162-rag-agent)
+  - [16.2 向量索引](#162-向量索引)
+  - [16.3 重排序](#163-重排序)
+  - [16.4 RAG Agent](#164-rag-agent)
+  - [16.5 上下文感知检索](#165-上下文感知检索)
 
 ---
 # 1 简介
@@ -2836,6 +2840,133 @@ from langgraph.store.postgres import PostgresStore
 store = PostgresStore.from_conn_string("postgresql://...")
 ```
 
+## 14.3 记忆的检索、整理、压缩
+
+Store 解决了"记忆存哪里"，实际系统还要解决三个问题：
+
+- **检索**：记忆条数多了以后不能全量塞进提示词，要按相关性只取需要的
+- **整理**：记忆要分类存放，命名空间设计直接决定检索范围
+- **压缩**：对话越长零散记忆越多，要定期用 LLM 把它们合并成结论性的长期记忆，否则记忆库很快膨胀
+
+两个记忆层次的分工：
+
+| 记忆层级 | 存储位置 | 生命周期 | 对应章节 |
+| :--- | :--- | :--- | :--- |
+| 工作记忆 | Checkpointer（thread 内的完整消息历史） | 单次会话，随 thread 结束失效 | 13 Checkpointer |
+| 长期记忆 | Store（跨会话的命名空间 + 键值） | 永久，需要检索和维护 | 14 Store |
+
+整理：命名空间按 用户 → 类别 分层，检索时先用 namespace 圈定范围，再在范围内比相关性：
+
+```python
+('user_id', '001', 'memory')    # 记忆统一放一层
+# 或者进一步细分：
+# ('user_id', '001', 'preference')  # 偏好
+# ('user_id', '001', 'fact')        # 事实
+# ('user_id', '001', 'task')        # 任务状态
+```
+
+检索：三种方式按成本从低到高排列：
+
+| 方式 | 原理 | 优点 | 缺点 |
+| :--- | :--- | :--- | :--- |
+| 精确读取 | get(key) 或 search(namespace) 全量取出 | 零成本、结果确定 | 记忆一多就不现实 |
+| 语义检索 | 写入时对记忆做 Embedding，查询时向量取 top-k | 自然语言问法也能命中，记忆多了也不怕 | 需要给 Store 配置向量索引 |
+| LLM 筛选 | 把候选记忆列表交给 LLM 挑相关的 | 理解最准，能处理复杂关联 | 每次检索多一次 LLM 调用开销 |
+
+压缩：常用触发策略是按条数或对话轮数设阈值，触发后让 LLM 把现有记忆合并成不超过 N 条结论，删除旧条目、写入总结。注意压缩是"有损"的，细节会被丢掉，所以重要事实在写入时就该单独成条。
+
+
+```python
+import os
+import hashlib
+from dataclasses import dataclass
+from langchain_openai import OpenAIEmbeddings
+from langchain.messages import HumanMessage
+from langchain.tools import tool
+from langchain.chat_models import init_chat_model
+from langchain.agents import create_agent
+from langgraph.store.memory import InMemoryStore
+from langgraph.prebuilt.tool_node import ToolRuntime
+
+# 记忆用的嵌入模型（qwen3.7-text-embedding 是 1024 维）
+embeddings=OpenAIEmbeddings(
+    model='qwen3.7-text-embedding',
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    check_embedding_ctx_length=False,
+    chunk_size=10,
+)
+
+# 配置 index 后，put 会自动对 fields 指定的字段建向量索引，search 支持语义检索
+# 不配置 index 时，search 只能按 namespace 全量取出，不支持 query
+store=InMemoryStore(index={
+    'dims':1024,           # 与 Embedding 模型维度一致
+    'embed':embeddings,    # 传 Embeddings 实例，查询时内部调 embed_query
+    'fields':['text'],     # 只对 value['text'] 建索引
+})
+
+@dataclass
+class Context:
+    user_id:str
+
+@tool
+def remember(memory:str, runtime:ToolRuntime[Context])->str:
+    """写入一条需要长期记住的信息（用户偏好、重要事实、任务进展）。每次只写一条独立信息。"""
+    namespace=('user_id', runtime.context.user_id, 'memory')
+    key=hashlib.md5(memory.encode('utf-8')).hexdigest()[:12] # 内容 hash 当 key，重复写入不会无限堆积
+    store.put(namespace, key, {'text':memory})
+    return "已记住"
+
+@tool
+def search_memory(query:str, runtime:ToolRuntime[Context])->str:
+    """按语义查询记忆库，返回与问题最相关的历史记忆。回答涉及用户个人情况的问题前先调用。"""
+    namespace=('user_id', runtime.context.user_id, 'memory')
+    results=store.search(namespace, query=query, limit=3)
+    if not results:
+        return "记忆库中没有相关信息"
+    return '\n'.join(f'- {item.value["text"]}' for item in results)
+
+model = init_chat_model(
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    model='openai:deepseek-v4.1-flash',
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+)
+
+# 压缩：记忆膨胀后让 LLM 合并成结论，删掉零散条目（生产上按条数/轮数阈值触发）
+def consolidate(user_id:str):
+    namespace=('user_id', user_id, 'memory')
+    items=store.search(namespace) # 不传 query 时退化为按 namespace 全量取出
+    if len(items)<5:
+        print('记忆较少，暂不压缩')
+        return
+    memory_text='\n'.join(f'- {item.value["text"]}' for item in items)
+    summary=model.invoke(
+        f'以下是积累的用户记忆：\n{memory_text}\n\n'
+        '请合并压缩成不超过 3 条结论性的长期记忆：保留事实，去掉重复和过期细节，只输出记忆条目本身。'
+    )
+    for item in items:
+        store.delete(namespace, item.key)
+    store.put(namespace, 'summary', {'text':summary.content})
+    print(f'压缩后的记忆：\n{summary.content}')
+
+agent=create_agent(
+    model=model,
+    store=store,
+    tools=[remember, search_memory],
+    context_schema=Context,
+    system_prompt='你是一个友好的助手。回答涉及用户个人情况的问题前，先用 search_memory 查记忆；对话中学到的需要长期记住的信息，用 remember 存下来。',
+)
+
+result=agent.invoke(
+    {"messages": HumanMessage(content='我平时喜欢喝什么茶？')},
+    context=Context(user_id='001'),
+)
+print(result['messages'][-1].content)
+
+# 多轮积累之后做一次压缩
+consolidate('001')
+```
+
 # 15 HITL
 人工介入（HITL，Human-in-the-Loop）让 Agent 在关键时刻暂停，等待人工审批后继续。如发送邮件、执行删除、处理支付。
 
@@ -3385,7 +3516,210 @@ for i,chunk in enumerate(chunks):
 
 ```
 
-## 16.2 RAG Agent
+## 16.2 向量索引
+
+向量检索要解决的问题：在海量向量中快速找出与 query 最相似的 top-k 条。
+
+- **Flat（暴力检索）**：逐条计算 query 与库中每个向量的距离再排序，结果精确，但复杂度 O(n)，向量一多延迟线性上涨
+- **ANN（Approximate Nearest Neighbor，近似最近邻）**：预先构建索引，用少量召回率的损失换取数量级的速度提升，是向量数据库的标配
+
+| 索引 | 原理 | 优点 | 缺点 |
+| :--- | :--- | :--- | :--- |
+| Flat | 逐条比对全部向量，精确取 top-k | 召回率 100%，无需建索引、没有参数要调 | O(n) 扫描，库大之后延迟不可控 |
+| HNSW | 构建分层导航图，从顶层逐层贪心跳转逼近目标 | 召回与速度均衡，支持增量插入，主流向量库默认方案 | 图结构需常驻内存，内存开销大、建库较慢 |
+| IVF | k-means 把向量聚成 nlist 个簇，检索时只扫最近的 nprobe 个簇 | 内存省，适合大规模静态库 | 需要先训练索引，nprobe 太小会漏召，参数敏感 |
+| LSH | 用哈希函数把相近向量映射到同一个桶 | 实现简单，高维稀疏数据上有优势 | 召回率不稳定，通用场景较少使用 |
+| PQ | 向量分段做聚类压缩成短码，用估算距离比较 | 内存占用极低，适合十亿级向量 | 有损压缩，召回率损失明显 |
+
+距离度量（索引的 `space` 参数，决定"相似"的定义）：
+
+| 度量 | 计算方式 | 适用场景 |
+| :--- | :--- | :--- |
+| cosine | 1 - 余弦相似度，只看方向不看模长 | 文本 Embedding 最常用 |
+| l2 | 欧氏距离的平方 | 图像特征等模长本身有意义的向量 |
+| ip | 内积（点积） | 推荐系统等需要模长加权的场景 |
+
+工程经验：小规模（十万级以内）直接用 Chroma 默认的 HNSW 就够了，检索质量的上限更多取决于切块和 Embedding，而不是索引算法；百万级以上再考虑 IVF / PQ 一族（Milvus、Qdrant 等）。
+
+### HNSW
+
+HNSW（Hierarchical Navigable Small World，分层可导航小世界图）= 跳表（Skip List）+ 小世界图（NSW）两个思路的结合，是目前应用最广的 ANN 索引，Chroma 底层就是它的实现（hnswlib 的 fork）。
+
+- **插入**：按概率决定节点进入哪几层，层数越高节点越稀疏，顶层相当于"高速公路"
+- **检索**：从顶层入口点出发，每层在邻居中贪心走向离 query 更近的节点，走不动了就下沉一层
+- **收敛**：到达底层（包含全部节点）后，在局部邻域里收集候选返回 top-k
+
+| 参数 | 生效阶段 | 含义 | 调大 | 调小 |
+| :--- | :--- | :--- | :--- | :--- |
+| `max_neighbors`（即 M） | 建库 | 每个节点最多维护的边数，默认 16 | 图更密、召回更高，内存和建库开销更大 | 图稀疏、建库更快，但容易漏召 |
+| `ef_construction` | 建库 | 建库时维护的候选队列宽度，默认 100 | 建库更慢，但图质量更高 | 建库快，图质量差 |
+| `ef_search` | 检索 | 检索时维护的候选队列宽度，默认 100 | 召回更稳，延迟更高 | 更快，但可能漏掉近邻 |
+
+调参经验：M=16、ef_construction=200 是常用起点；ef_search 是查询时参数，集合创建后还可以用 `.modify()` 调整，其余参数改动需要重建集合。另外 HNSW 索引必须常驻内存，单集合的规模上限实际上就是可用内存的上限。
+
+Chroma 配置 HNSW（新版 langchain-chroma 用 `collection_configuration`，直接用 chromadb 客户端时对应 `create_collection(configuration={'hnsw': {...}})`；早期版本写在 collection metadata 里，用 `hnsw:` 前缀键，如 `hnsw:space`）：
+
+```python
+vector_store=Chroma(
+    collection_name='docs_hnsw',
+    embedding_function=embeddings,
+    persist_directory='./chroma_db',
+    collection_configuration={
+        'hnsw': {
+            'space': 'cosine',       # 距离度量：cosine / l2 / ip，默认 l2
+            'max_neighbors': 16,     # 即 M，默认 16
+            'ef_construction': 200,  # 建库时候选队列宽度，默认 100
+            'ef_search': 64,         # 检索时候选队列宽度，默认 100
+        }
+    },
+)
+```
+
+
+```python
+import os
+import numpy as np
+from langchain_openai import OpenAIEmbeddings
+from langchain_chroma import Chroma
+
+# 嵌入模型（与前面保持一致）
+embeddings=OpenAIEmbeddings(
+    model='qwen3.7-text-embedding',
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    check_embedding_ctx_length=False,
+    chunk_size=10,
+)
+
+texts=[
+    "Python 中列表的 append 方法可以在末尾添加元素。",
+    "Pandas 的 DataFrame 适合处理结构化表格数据。",
+    "向量数据库通过余弦相似度计算文本之间的语义相似性。",
+    "Chroma 是一个轻量级嵌入式向量数据库，适合 LLM 原型开发。",
+]
+
+# collection_configuration 配置 HNSW 索引参数
+# 重复运行会追加数据，想重建先删掉 ./chroma_db 或换个 collection_name
+vector_store=Chroma(
+    collection_name='docs_hnsw',
+    embedding_function=embeddings,
+    persist_directory='./chroma_db',
+    collection_configuration={
+        'hnsw': {
+            'space': 'cosine',       # 距离度量：cosine / l2 / ip，默认 l2
+            'max_neighbors': 16,     # 即 HNSW 的 M：每个节点最多维护的边数
+            'ef_construction': 200,  # 建库时候选队列宽度，默认 100
+            'ef_search': 64,         # 检索时候选队列宽度，默认 100
+        }
+    },
+)
+vector_store.add_texts(texts)
+
+# 检索：cosine space 下 score = 1 - 余弦相似度，越小越相似
+query='Python 如何处理表格数据？'
+results=vector_store.similarity_search_with_score(query, k=2)
+for doc,score in results:
+    print(f'[score {score:.4f}] {doc.page_content}')
+
+# 对比：Flat 暴力精确检索，数据量小时直接用 numpy 算即可
+vectors=np.array(embeddings.embed_documents(texts))
+query_vector=np.array(embeddings.embed_query(query))
+sims=vectors @ query_vector / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(query_vector))
+top2=np.argsort(-sims)[:2]  # 余弦相似度越大越相似
+for i in top2:
+    print(f'[相似度 {sims[i]:.4f}] {texts[i]}')
+
+# ef_search 是查询时参数，可在集合创建后调整（其他参数需重建集合生效）
+# vector_store._collection.modify(configuration={'hnsw': {'ef_search': 128}})
+```
+
+## 16.3 重排序
+
+向量检索负责"召回"，重排序负责"精排"，两者的分工来自编码方式的差异：
+
+- **Bi-Encoder（向量检索）**：query 和文档各自独立编码成向量，只在向量空间比距离。一次编码、全库复用，快，但对细粒度语义差异不敏感
+- **Cross-Encoder（重排序）**：把 query 和候选文档拼在一起过模型，逐对精读输出相关性分数。每个候选都要过一次模型，慢，但精度高得多
+
+标准的两阶段流水线：
+
+1. 召回：向量检索取 top-20 ~ 50，宁多勿漏（正确答案在召回阶段丢了，后面救不回来）
+2. 精排：cross-encoder 对候选逐个打分，取 top-3 ~ 5 送进生成，宁准勿多（块太多会稀释注意力）
+
+| 重排序器 | 类型 | 特点 |
+| :--- | :--- | :--- |
+| Cohere Rerank | 云端 API | 效果好、多语言，按调用量计费 |
+| gte-rerank / qwen3-reranker | 阿里云百炼 API | 与本书其他组件共用 DASHSCOPE_API_KEY |
+| bge-reranker-v2-m3 | 开源自部署 | 可私有化，需要自己部署推理服务 |
+| FlashRank | 开源轻量 | pip 安装即用，无需 GPU 和联网，效果略弱 |
+
+工程经验：重排序按候选数量计费/计时，所以召回的 k 不要吝啬（10~50 都正常），但精排后送给 LLM 的块控制在 3~5 块；另外重排分数与向量相似度不在同一量纲，只用来排序，不要当概率解读。
+
+在 LangChain 中重排序统一抽象为 BaseDocumentCompressor（文档压缩器）：输入 query + 候选文档列表，输出重排后的文档子集，分数写进 doc.metadata['relevance_score']。既可以直接调用 compress_documents()，也可以包进 ContextualCompressionRetriever 里自动完成"召回 → 精排"。
+
+
+```python
+import os
+from langchain_openai import OpenAIEmbeddings
+from langchain_chroma import Chroma
+from langchain_community.document_compressors import DashScopeRerank
+# DashScopeRerank 需要 dashscope 包：pip install dashscope
+
+# 嵌入模型（与前面保持一致）
+embeddings=OpenAIEmbeddings(
+    model='qwen3.7-text-embedding',
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    check_embedding_ctx_length=False,
+    chunk_size=10,
+)
+
+texts=[
+    "Python 中列表的 append 方法可以在末尾添加元素。",
+    "Pandas 的 DataFrame 适合处理结构化表格数据。",
+    "向量数据库通过余弦相似度计算文本之间的语义相似性。",
+    "Chroma 是一个轻量级嵌入式向量数据库，适合 LLM 原型开发。",
+    "NumPy 的 array 支持向量化运算，比 Python 循环快得多。",
+    "处理 Excel 文件时可以用 read_excel 方法读取。",
+]
+
+vector_store=Chroma.from_texts(
+    texts=texts,
+    embedding=embeddings,
+    collection_name='docs_rerank',
+    persist_directory='./chroma_db',
+)
+retriever=vector_store.as_retriever(search_kwargs={'k':4}) # 召回阶段：多取不怕，怕的是漏
+
+query='Python 如何处理表格数据？'
+docs=retriever.invoke(query)
+
+# 精排阶段：cross-encoder 逐对打分，返回分数最高的 top_n 条
+reranker=DashScopeRerank(
+    model='gte-rerank', # 百炼的重排序模型，默认值就是它
+    top_n=2,
+)
+reranked=reranker.compress_documents(docs, query)
+
+print('=== 召回结果（按向量相似度）===')
+for i,doc in enumerate(docs,1):
+    print(f'{i}. {doc.page_content}')
+
+print('\n=== 重排序结果（按相关性分数）===')
+for i,doc in enumerate(reranked,1):
+    score=doc.metadata.get('relevance_score')
+    print(f'{i}. [score {score:.4f}] {doc.page_content}')
+
+# 也可以包在检索器外面，invoke 时自动完成 召回 → 精排：
+# from langchain_classic.retrievers import ContextualCompressionRetriever
+# （旧版在 from langchain.retrievers import ContextualCompressionRetriever）
+# compression_retriever=ContextualCompressionRetriever(
+#     base_compressor=reranker,
+#     base_retriever=retriever,
+# )
+# docs=compression_retriever.invoke(query)
+```
+
+## 16.4 RAG Agent
 将检索器包装成一个工具，Agent 就能在需要时自动搜索知识库。
 
 
@@ -3491,4 +3825,101 @@ agent=create_agent(
 
 result = agent.invoke({"messages": [HumanMessage(content='')]})
 print(f"{result['messages'][-1].content}")
+```
+
+## 16.5 上下文感知检索
+即使拥有了先进的智能体化 RAG 框架，传统文档分块方法本身存在的根本性缺陷，仍然是限制 RAG 系统性能的瓶颈。
+
+标准分块方法无论是固定大小切分还是递归切分，都不可避免地将紧密关联的上下文分离。
+
+一个孤立的文本块如“该公司第二季度的收入增长了 3%”，脱离原始上下文后无法回答代词指代（“该公司”是哪家公司？）、时间参照（报告发布于何时？）或实体关系（与哪个产品线相关？）等关键问题。这种上下文丢失在信息嵌入阶段就造成了语义信息的严重损失，直接导致后续检索准确率下降。
+
+为了解决这个问题，Anthropic 提出了“上下文感知检索（Contextual Retrieval）”。
+
+核心思想：在对文本块进行向量化索引之前，先利用 LLM 为其生成一段简短的、包含核心上下文的“前缀摘要”，然后将前缀与原始文本块拼接后再索引。
+
+例如系统可能生成前缀：“[本段内容节选自 ACME 公司 2025 年 Q2 财务报告的‘关键业绩指标’章节]”。通过这种方式，原本模糊不清的文本块被重新锚定在其原始的语义环境中。
+
+代价是索引阶段额外 LLM 调用，但通过 prompt caching（对相同前缀的重复调用成本更低）完全可控。据 Anthropic 研究数据，此技术结合 BM25 可将检索失败率降低 49%，再结合重排序器降幅达 67%。
+
+### 实现步骤
+
+1. 整篇文档和切好的块一起交给 LLM，让 LLM 只输出这块内容在全文中的背景（所属章节、涉及实体、前后关系），不重复块本身的内容
+2. "前缀 + 原始块"拼接，替换原来的块去做 Embedding 和索引
+3. 检索和生成阶段不变，只是检索回来的块自带上下文
+
+Prompt caching：同一文档的所有块调用中，文档前缀完全相同，命中缓存后这部分输入按缓存价计费，额外成本主要是每块一句话的输出。文档越长、切得块越多，缓存省得越多。
+
+另外两个常与之搭配的变体（出自 Anthropic 同一篇博客）：
+
+- **查询侧上下文改写**：把用户问题连同原文档一起给 LLM，先改写成"独立完整、不依赖对话历史"的查询再检索，适合多轮对话里"它""这个方案"这类指代
+- **混合检索 + 重排序**：BM25（稀疏，擅长精确词匹配）和向量（稠密，擅长语义）各自取 top-k 合并去重，再交给重排序器精选（见 16.3）——块越小越碎，这个组合的收益越明显
+
+
+```python
+import os
+from langchain_community.document_loaders import TextLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
+from langchain.chat_models import init_chat_model
+from langchain_chroma import Chroma
+
+loader=TextLoader(file_path=r'', encoding='utf-8')
+docs=loader.load()
+document=docs[0].page_content # 整篇文档，作为生成前缀时的上下文
+
+splitter=RecursiveCharacterTextSplitter(
+    separators=["\n\n", "\n", "。", "！", "？", "；", "，", " ", ""],
+    chunk_size=200,
+    chunk_overlap=30,
+)
+chunks=splitter.split_text(document)
+print(f'共切出 {len(chunks)} 块')
+
+model = init_chat_model(
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    model='openai:deepseek-v4.1-flash',
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+)
+
+embeddings=OpenAIEmbeddings(
+    model='qwen3.7-text-embedding',
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
+    check_embedding_ctx_length=False,
+    chunk_size=10,
+)
+
+CONTEXT_PROMPT='''你是一个文档分析助手。下面是完整文档，以及从文档中切出的一个片段。
+
+<document>
+{document}
+</document>
+
+<chunk>
+{chunk}
+</chunk>
+
+请用一两句话简要说明该片段在整篇文档中的位置与背景（所属章节、涉及的实体、与前后内容的关系）。
+要求：只输出背景说明本身，不要重复或解释片段的内容。'''
+
+# 给每个块生成上下文前缀（同一文档的 <document> 部分完全相同，可命中 prompt cache）
+contextual_chunks=[]
+for i,chunk in enumerate(chunks,1):
+    context=model.invoke(CONTEXT_PROMPT.format(document=document, chunk=chunk))
+    contextual_chunks.append(f'{context.content}\n\n{chunk}')
+    print(f'--- 块 {i} 前缀：{context.content}')
+
+# 用带前缀的文本建索引（查询、Agent 部分与普通 RAG 完全相同）
+vector_store=Chroma.from_texts(
+    texts=contextual_chunks,
+    embedding=embeddings,
+    collection_name='docs_ctx',
+    persist_directory='./chroma_db',
+)
+retriever=vector_store.as_retriever(search_kwargs={'k':3})
+
+results=retriever.invoke('第二季度收入增长了多少？') # 示例查询
+for result in results:
+    print(result.page_content)
 ```

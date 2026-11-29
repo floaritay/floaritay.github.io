@@ -730,7 +730,7 @@ RAG + Agent 中 Agent 自主判断在推理的哪个环节需要补充知识、�
 >```
 
 # 8 skills
-参考[Claude](../Vibe_Coding/Claude.md) 中的skill讲解
+参考[calude](../Vibe_Coding/Claude.md) 中的skill讲解
 
 # 9 Function Calling
 工具调用是让 LLM 能够使用外部工具的核心机制
@@ -2171,3 +2171,6 @@ if __name__ == "__main__":
     import json
     print(json.dumps(out, ensure_ascii=False, indent=2))
 ```
+
+#
+
