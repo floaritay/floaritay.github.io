@@ -7,7 +7,7 @@
     "path": "Agent/Agent.html",
     "mdPath": "Agent/Agent.md",
     "desc": "智能体，本质是自动执行任务的程序，核心在于让模型不只回答问题，而是按步骤完成动作。",
-    "updated": "2026-06-14"
+    "updated": "2026-11-29"
   },
   {
     "category": "Agent",
@@ -37,7 +37,7 @@
     "path": "Agent/LangChain2.html",
     "mdPath": "Agent/LangChain2.md",
     "desc": "LangChain 是一套用于构建 AI 智能体（AI Agent）和大语言模型（LLM）应用的开发框架。",
-    "updated": "2026-10-11"
+    "updated": "2026-11-29"
   },
   {
     "category": "Agent",
@@ -272,12 +272,12 @@
   {
     "category": "Vibe_Coding",
     "categoryName": "Vibe Coding",
-    "title": "Hermes_Agent",
-    "file": "Hermes_Agent.md",
-    "path": "Vibe_Coding/Hermes_Agent.html",
-    "mdPath": "Vibe_Coding/Hermes_Agent.md",
-    "desc": "",
-    "updated": "2026-06-09"
+    "title": "DSH",
+    "file": "DSH.md",
+    "path": "Vibe_Coding/DSH.html",
+    "mdPath": "Vibe_Coding/DSH.md",
+    "desc": "DSH 的配置分为「程序本体」「用户级配置」「项目级配置」三层。",
+    "updated": "2026-11-29"
   },
   {
     "category": "Vibe_Coding",
