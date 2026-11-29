@@ -32,6 +32,16 @@
   {
     "category": "Agent",
     "categoryName": "Agent",
+    "title": "LangChain2",
+    "file": "LangChain2.md",
+    "path": "Agent/LangChain2.html",
+    "mdPath": "Agent/LangChain2.md",
+    "desc": "LangChain 是一套用于构建 AI 智能体（AI Agent）和大语言模型（LLM）应用的开发框架。",
+    "updated": "2026-10-11"
+  },
+  {
+    "category": "Agent",
+    "categoryName": "Agent",
     "title": "OpenAI",
     "file": "OpenAI.md",
     "path": "Agent/OpenAI.html",
@@ -392,6 +402,16 @@
   {
     "category": "basic",
     "categoryName": "Basic",
+    "title": "data_structure",
+    "file": "data_structure.md",
+    "path": "basic/data_structure.html",
+    "mdPath": "basic/data_structure.md",
+    "desc": "数据结构主要分为两大类：逻辑结构和物理结构。",
+    "updated": "2026-10-11"
+  },
+  {
+    "category": "basic",
+    "categoryName": "Basic",
     "title": "jupyter",
     "file": "jupyter.md",
     "path": "basic/jupyter.html",
@@ -438,6 +458,16 @@
     "mdPath": "data_analysis/Pandas.md",
     "desc": "Pandas 的主要数据结构是 Series （一维数据）与 DataFrame（二维数据）",
     "updated": "2026-06-09"
+  },
+  {
+    "category": "machine_learning",
+    "categoryName": "机器学习",
+    "title": "MLTheory",
+    "file": "MLTheory.md",
+    "path": "machine_learning/MLTheory.html",
+    "mdPath": "machine_learning/MLTheory.md",
+    "desc": "机器学习（Machine Learning）是人工智能的一个分支，它使计算机系统能够从数据中学习并改进，而无需显式编程。",
+    "updated": "2026-10-11"
   },
   {
     "category": "machine_learning",
